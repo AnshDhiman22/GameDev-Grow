@@ -169,14 +169,14 @@ export default function GamingIntroLoader({ onComplete }) {
       <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[450px] h-[450px] bg-[#8B5CF6]/15 rounded-full blur-[150px] pointer-events-none" />
 
       {/* Top Right Skip Button */}
-      <div className="absolute top-6 right-6 z-30">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             triggerExit();
           }}
-          className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#11141B]/85 border border-[#232936] text-[#A1A8B5] hover:text-[#B7FF3C] hover:border-[#B7FF3C]/50 backdrop-blur-md transition-all cursor-pointer font-mono font-bold tracking-wider uppercase text-xs shadow-lg"
+          className="group inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#11141B]/85 border border-[#232936] text-[#A1A8B5] hover:text-[#B7FF3C] hover:border-[#B7FF3C]/50 backdrop-blur-md transition-all cursor-pointer font-mono font-bold tracking-wider uppercase text-xs shadow-lg"
         >
           <span>Skip</span>
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -574,16 +574,16 @@ export default function GamingIntroLoader({ onComplete }) {
           
           {/* Big Bold Studio Branding */}
           <div className="space-y-0.5">
-            <h1 className="font-heading text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.95)]">
+            <h1 className="font-heading text-2xl min-[360px]:text-3xl sm:text-5xl md:text-6xl font-extrabold uppercase tracking-tight text-white drop-shadow-[0_10px_30px_rgba(0,0,0,0.95)]">
               GAMEDEV <span className="text-[#B7FF3C] drop-shadow-[0_0_25px_rgba(183,255,60,0.65)]">GROW</span>
             </h1>
-            <p className="text-xs font-mono tracking-widest text-[#A1A8B5] uppercase">
+            <p className="text-[10px] sm:text-xs font-mono tracking-widest text-[#A1A8B5] uppercase">
               TACTICAL ASSAULT PIPELINE // 60 FPS
             </p>
           </div>
 
           {/* Compact Width, Chunky/Bigger Height Loading Bar ("little bigger not long") */}
-          <div className="w-full max-w-xs sm:max-w-[280px] space-y-2">
+          <div className="w-full max-w-[240px] min-[360px]:max-w-xs sm:max-w-[280px] space-y-2">
             
             {/* Header: Title + Big Percentage */}
             <div className="flex items-center justify-between font-mono px-1">

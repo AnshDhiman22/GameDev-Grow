@@ -132,7 +132,7 @@ export default function About() {
                 <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] block font-semibold">
                   // STUDIO MANIFESTO 01
                 </span>
-                <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
+                <h1 className="font-heading text-3xl min-[380px]:text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
                   Small Ideas.{' '}
                   <span className="text-gradient-lime drop-shadow-[0_0_20px_rgba(183,255,60,0.45)] block mt-1">
                     Big Worlds.
@@ -156,14 +156,14 @@ export default function About() {
               </div>
 
               {/* Action Buttons & Stickers */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
                 <Button
                   to="/contact"
                   variant="primary"
                   size="md"
                   icon={ArrowRight}
                   iconPosition="right"
-                  className="shadow-[0_0_20px_rgba(183,255,60,0.35)]"
+                  className="w-full sm:w-auto shadow-[0_0_20px_rgba(183,255,60,0.35)]"
                 >
                   Work With Us
                 </Button>
@@ -171,11 +171,12 @@ export default function About() {
                   to="/games"
                   variant="secondary"
                   size="md"
+                  className="w-full sm:w-auto"
                 >
                   View Darkest Ritual
                 </Button>
 
-                <Sticker variant="cyan" rotate="rotate-3">
+                <Sticker variant="cyan" rotate="rotate-3" className="self-start sm:self-auto">
                   👾 100% INDIE-FRIENDLY
                 </Sticker>
               </div>
@@ -561,7 +562,7 @@ export default function About() {
             </Sticker>
           </div>
 
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold uppercase text-white mb-4">
+          <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold uppercase text-white mb-4">
             Have a Project in Mind?{' '}
             <span className="text-gradient-lime block mt-1">
               Let's Bring It To Life.
@@ -572,14 +573,14 @@ export default function About() {
             Tell us about your game world, technical constraints, and milestone targets. We'd love to explore how we can collaborate.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             <Button
               to="/contact"
               variant="primary"
               size="lg"
               icon={ArrowRight}
               iconPosition="right"
-              className="shadow-[0_0_25px_rgba(183,255,60,0.4)]"
+              className="w-full sm:w-auto shadow-[0_0_25px_rgba(183,255,60,0.4)]"
             >
               Work With Us
             </Button>
@@ -587,6 +588,7 @@ export default function About() {
               to="/games"
               variant="secondary"
               size="lg"
+              className="w-full sm:w-auto"
             >
               Explore Darkest Ritual
             </Button>

@@ -43,7 +43,7 @@ export default function FeaturedAssetsSection() {
             ))}
           </div>
         ) : (
-          <div className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-8 sm:p-12 text-center max-w-3xl mx-auto shadow-2xl overflow-hidden">
+          <div className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-5 sm:p-12 text-center max-w-3xl mx-auto shadow-2xl overflow-hidden">
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-[#B7FF3C]/10 rounded-full blur-[120px] pointer-events-none" />
             <div className="relative z-10 space-y-4">
               <div className="flex flex-wrap items-center justify-center gap-2 mb-2">
@@ -54,14 +54,14 @@ export default function FeaturedAssetsSection() {
                   🛠️ PRODUCTION ASSETS IN PREPARATION
                 </span>
               </div>
-              <h3 className="font-heading text-2xl sm:text-3xl font-extrabold uppercase text-white">
+              <h3 className="font-heading text-xl min-[380px]:text-2xl sm:text-3xl font-extrabold uppercase text-white">
                 3D Asset Library Launching Soon
               </h3>
-              <p className="text-sm text-[#A1A8B5] max-w-xl mx-auto leading-relaxed font-sans">
+              <p className="text-xs sm:text-sm text-[#A1A8B5] max-w-xl mx-auto leading-relaxed font-sans">
                 We are finalizing our official Unity Asset Store and digital marketplace collections. In the meantime, you can commission bespoke 3D assets directly for your studio projects.
               </p>
-              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-                <Button to="/assets" variant="primary" size="md">
+              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                <Button to="/assets" variant="primary" size="md" className="w-full sm:w-auto">
                   View Assets Hub
                 </Button>
                 <Button
@@ -72,6 +72,7 @@ export default function FeaturedAssetsSection() {
                   }}
                   variant="outline"
                   size="md"
+                  className="w-full sm:w-auto"
                 >
                   Commission Custom Assets
                 </Button>

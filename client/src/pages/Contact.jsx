@@ -167,7 +167,7 @@ export default function Contact() {
             </Badge>
           </div>
 
-          <h1 className="font-heading text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA]">
+          <h1 className="font-heading text-3xl min-[380px]:text-4xl sm:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA]">
             Let's Build Something Great.
           </h1>
 
@@ -248,7 +248,7 @@ export default function Contact() {
 
             {/* Right Column: Project Inquiry Form */}
             <div className="lg:col-span-8">
-              <div className="bg-[#171B24] border border-[#232936] rounded-2xl p-6 sm:p-10 shadow-2xl relative">
+              <div className="bg-[#171B24] border border-[#232936] rounded-2xl p-4 sm:p-10 shadow-2xl relative">
                 
                 {/* Success Banner */}
                 {submitSuccess && (

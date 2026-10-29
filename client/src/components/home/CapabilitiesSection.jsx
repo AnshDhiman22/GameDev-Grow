@@ -34,7 +34,7 @@ export default function CapabilitiesSection() {
             return (
               <div
                 key={idx}
-                className="group bg-[#171B24] border border-[#232936] rounded-2xl p-7 transition-all duration-300 hover:border-[#B7FF3C]/50 hover:shadow-[0_10px_30px_rgba(183,255,60,0.1)] flex flex-col justify-between"
+                className="group bg-[#171B24] border border-[#232936] rounded-2xl p-5 sm:p-7 transition-all duration-300 hover:border-[#B7FF3C]/50 hover:shadow-[0_10px_30px_rgba(183,255,60,0.1)] flex flex-col justify-between"
               >
                 <div>
                   {/* Icon & Index */}

@@ -45,7 +45,7 @@ export default function InteractiveGamingLabSection() {
             </Sticker>
           </div>
 
-          <h2 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-tight">
+          <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-tight">
             Interactive 3D //{' '}
             <span className="text-gradient-lime drop-shadow-[0_0_20px_rgba(183,255,60,0.45)]">
               Voxel World Lab.
@@ -58,7 +58,7 @@ export default function InteractiveGamingLabSection() {
         </div>
 
         {/* ISOMETRIC VOXEL WORLD SHOWCASE */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#171B24] border border-[#232936] rounded-3xl p-6 sm:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.85)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-[#171B24] border border-[#232936] rounded-3xl p-4 sm:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.85)]">
           
           {/* Left 7 Cols: The Interactive 3D Voxel World SVG */}
           <div className="lg:col-span-7">

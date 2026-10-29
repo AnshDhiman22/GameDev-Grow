@@ -24,7 +24,7 @@ export default function ProcessSection() {
             {siteConfig.processSteps.map((step, idx) => (
               <div
                 key={step.step}
-                className="group bg-[#171B24] border border-[#232936] rounded-2xl p-6 transition-all duration-300 hover:border-[#B7FF3C]/50 hover:shadow-[0_10px_30px_rgba(183,255,60,0.12)] relative"
+                className="group bg-[#171B24] border border-[#232936] rounded-2xl p-5 sm:p-6 transition-all duration-300 hover:border-[#B7FF3C]/50 hover:shadow-[0_10px_30px_rgba(183,255,60,0.12)] relative"
               >
                 {/* Step indicator circle */}
                 <div className="w-12 h-12 rounded-xl bg-[#11141B] border-2 border-[#B7FF3C] text-[#B7FF3C] font-heading font-extrabold text-lg flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(183,255,60,0.4)] transition-all">

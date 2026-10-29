@@ -28,7 +28,7 @@ export default function CTASection() {
           </Badge>
         </div>
 
-        <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-tight">
+        <h2 className="font-heading text-3xl min-[380px]:text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-tight">
           Your Next Game{' '}
           <span className="text-[#B7FF3C] drop-shadow-[0_0_15px_rgba(183,255,60,0.5)]">
             Starts Here.
@@ -40,14 +40,14 @@ export default function CTASection() {
         </p>
 
         {/* Action Buttons */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-8 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4">
           <Button
             to="/contact"
             variant="primary"
             size="lg"
             icon={ArrowRight}
             iconPosition="right"
-            className="shadow-[0_0_30px_rgba(183,255,60,0.4)] px-8 py-4 text-base"
+            className="w-full sm:w-auto shadow-[0_0_30px_rgba(183,255,60,0.4)] px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base"
           >
             Let's Talk
           </Button>
@@ -56,7 +56,7 @@ export default function CTASection() {
             href={discordLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-base uppercase tracking-wider transition-all duration-300 shadow-[0_0_25px_rgba(88,101,242,0.4)] hover:scale-[1.02] cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-sm sm:text-base uppercase tracking-wider transition-all duration-300 shadow-[0_0_25px_rgba(88,101,242,0.4)] hover:scale-[1.02] cursor-pointer"
           >
             <DiscordIcon className="w-5 h-5 fill-current" />
             <span>Join Discord Community</span>
@@ -67,7 +67,7 @@ export default function CTASection() {
             to="/about"
             variant="secondary"
             size="lg"
-            className="px-8 py-4 text-base"
+            className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base"
           >
             About The Studio
           </Button>

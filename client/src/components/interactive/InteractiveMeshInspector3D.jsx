@@ -391,7 +391,7 @@ export default function InteractiveMeshInspector3D({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#232936] text-xs font-mono">
         
         {/* Toggle Wireframe & AutoRotate */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleWireframeToggle}

@@ -24,7 +24,7 @@ export default function SectionHeading({
 
       {title && (
         <h2
-          className={`font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#F5F7FA] uppercase leading-tight ${titleClassName}`}
+          className={`font-heading text-2xl min-[380px]:text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#F5F7FA] uppercase leading-tight ${titleClassName}`}
         >
           {title}
         </h2>

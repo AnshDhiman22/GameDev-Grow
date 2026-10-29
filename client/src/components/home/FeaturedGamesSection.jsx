@@ -72,7 +72,7 @@ export default function FeaturedGamesSection() {
               <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] block font-semibold mb-1">
                 // UPCOMING STUDIO TITLE // IN DEVELOPMENT
               </span>
-              <h2 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-tight">
+              <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-tight">
                 Our Upcoming Game //{' '}
                 <span className="text-gradient-lime drop-shadow-[0_0_20px_rgba(183,255,60,0.45)]">
                   Darkest Ritual
@@ -98,7 +98,7 @@ export default function FeaturedGamesSection() {
         </div>
 
         {/* REDESIGNED CINEMATIC SHOWCASE CONSOLE */}
-        <div className="relative bg-[#171B24]/90 border border-[#232936] rounded-3xl p-6 sm:p-8 lg:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.85)] hover:border-[#B7FF3C]/50 transition-all duration-300">
+        <div className="relative bg-[#171B24]/90 border border-[#232936] rounded-3xl p-4 sm:p-8 lg:p-10 shadow-[0_25px_60px_rgba(0,0,0,0.85)] hover:border-[#B7FF3C]/50 transition-all duration-300">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             
@@ -153,7 +153,7 @@ export default function FeaturedGamesSection() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
                   {screenshots.map((shot, idx) => (
                     <button
                       key={idx}

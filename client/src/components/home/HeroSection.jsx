@@ -49,7 +49,7 @@ export default function HeroSection() {
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight uppercase leading-[1.05] text-[#F5F7FA]">
+            <h1 className="font-heading text-3xl min-[400px]:text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight uppercase leading-[1.05] text-[#F5F7FA]">
               We Build Worlds.{' '}
               <span className="text-gradient-lime block mt-1">
                 You Imagine Them.
@@ -62,14 +62,14 @@ export default function HeroSection() {
             </p>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
               <Button
                 to="/games"
                 variant="primary"
                 size="lg"
                 icon={ArrowRight}
                 iconPosition="right"
-                className="shadow-[0_0_25px_rgba(183,255,60,0.4)]"
+                className="w-full sm:w-auto shadow-[0_0_25px_rgba(183,255,60,0.4)]"
               >
                 Explore Our Work
               </Button>
@@ -77,13 +77,14 @@ export default function HeroSection() {
                 to="/contact"
                 variant="secondary"
                 size="lg"
+                className="w-full sm:w-auto"
               >
                 Start a Project
               </Button>
             </div>
 
             {/* Quick Engine Badges */}
-            <div className="pt-6 border-t border-[#232936] flex flex-wrap items-center gap-6 text-xs font-mono text-[#A1A8B5]">
+            <div className="pt-6 border-t border-[#232936] flex flex-wrap items-center gap-3 sm:gap-6 text-xs font-mono text-[#A1A8B5]">
               <span className="text-[#F5F7FA] font-semibold uppercase tracking-wider">Engine Native:</span>
               <span className="flex items-center gap-1.5 hover:text-[#B7FF3C] transition-colors">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" /> Unreal Engine 5 (Nanite/Lumen)

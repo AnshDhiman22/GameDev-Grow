@@ -21,7 +21,7 @@ export default function ToolCard({ tool }) {
   const IconComponent = iconMap[tool.icon] || Box;
 
   return (
-    <div className="group relative bg-[#171B24] border border-[#232936] rounded-2xl p-6 transition-all duration-300 hover:border-[#B7FF3C]/50 hover:shadow-[0_12px_35px_rgba(0,0,0,0.7)] hover:-translate-y-1 flex flex-col justify-between">
+    <div className="group relative bg-[#171B24] border border-[#232936] rounded-2xl p-4 sm:p-6 transition-all duration-300 hover:border-[#B7FF3C]/50 hover:shadow-[0_12px_35px_rgba(0,0,0,0.7)] hover:-translate-y-1 flex flex-col justify-between">
       <div>
         {/* Header with Icon & Category Badge */}
         <div className="flex items-start justify-between gap-4 mb-4">

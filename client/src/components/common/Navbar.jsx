@@ -47,7 +47,9 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Logo size="md" />
+            <div className="shrink-0">
+              <Logo size="md" />
+            </div>
 
             {/* Desktop Navigation Links */}
             <nav className="hidden lg:flex items-center gap-1 bg-[#11141B]/80 backdrop-blur-md border border-[#232936] px-3 py-1.5 rounded-full shadow-inner">
@@ -121,7 +123,7 @@ export default function Navbar() {
           />
 
           {/* Drawer Content */}
-          <div className="fixed right-0 top-0 bottom-0 w-[290px] max-w-[85vw] bg-[#090A0F] border-l border-[#232936] p-6 shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300">
+          <div className="fixed right-0 top-0 bottom-0 w-[290px] max-w-[85vw] bg-[#090A0F] border-l border-[#232936] p-5 sm:p-6 shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300 overflow-y-auto">
             <div>
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-6 border-b border-[#232936]">

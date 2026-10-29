@@ -84,7 +84,7 @@ export default function Tools() {
             <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] block font-semibold">
               // PIPELINE ARCHITECTURE & TOOL LAB
             </span>
-            <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
+            <h1 className="font-heading text-3xl min-[380px]:text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
               Tools &{' '}
               <span className="text-gradient-lime drop-shadow-[0_0_20px_rgba(183,255,60,0.45)]">
                 Technology.
@@ -97,15 +97,15 @@ export default function Tools() {
           </p>
 
           {/* TWO PRIMARY OPTIONS: Our Tools vs Industry Tools We Use */}
-          <div className="mt-10 inline-flex flex-wrap items-center justify-center p-2 rounded-2xl bg-[#11141B] border border-[#232936] shadow-[0_15px_40px_rgba(0,0,0,0.6)] gap-2">
+          <div className="mt-8 sm:mt-10 inline-flex flex-col sm:flex-row items-stretch sm:items-center justify-center p-1.5 sm:p-2 rounded-2xl bg-[#11141B] border border-[#232936] shadow-[0_15px_40px_rgba(0,0,0,0.6)] gap-2 w-full sm:w-auto max-w-md sm:max-w-none">
             
             {/* Tab 1: Our Tools */}
             <button
               type="button"
               onClick={() => setMainTab('our-tools')}
-              className={`relative flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+              className={`relative flex items-center justify-center gap-2.5 px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer w-full sm:w-auto ${
                 mainTab === 'our-tools'
-                  ? 'bg-[#B7FF3C] text-[#090A0F] shadow-[0_0_25px_rgba(183,255,60,0.45)] scale-[1.02]'
+                  ? 'bg-[#B7FF3C] text-[#090A0F] shadow-[0_0_25px_rgba(183,255,60,0.45)] scale-[1.01]'
                   : 'text-[#A1A8B5] hover:text-white hover:bg-[#171B24]'
               }`}
             >
@@ -120,9 +120,9 @@ export default function Tools() {
             <button
               type="button"
               onClick={() => setMainTab('industry-tools')}
-              className={`relative flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+              className={`relative flex items-center justify-center gap-2.5 px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer w-full sm:w-auto ${
                 mainTab === 'industry-tools'
-                  ? 'bg-[#B7FF3C] text-[#090A0F] shadow-[0_0_25px_rgba(183,255,60,0.45)] scale-[1.02]'
+                  ? 'bg-[#B7FF3C] text-[#090A0F] shadow-[0_0_25px_rgba(183,255,60,0.45)] scale-[1.01]'
                   : 'text-[#A1A8B5] hover:text-white hover:bg-[#171B24]'
               }`}
             >
@@ -159,11 +159,11 @@ export default function Tools() {
               </div>
 
               {/* Sub-tab switcher */}
-              <div className="inline-flex items-center p-1.5 rounded-2xl bg-[#11141B] border border-[#232936] shadow-md">
+              <div className="inline-flex items-center justify-center p-1.5 rounded-2xl bg-[#11141B] border border-[#232936] shadow-md w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setOurToolsSubTab('plugins')}
-                  className={`px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
+                  className={`flex-1 sm:flex-none justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
                     ourToolsSubTab === 'plugins'
                       ? 'bg-[#8B5CF6] text-white shadow-[0_0_15px_rgba(139,92,246,0.35)] scale-[1.02]'
                       : 'text-[#A1A8B5] hover:text-white hover:bg-[#171B24]'
@@ -177,7 +177,7 @@ export default function Tools() {
                 <button
                   type="button"
                   onClick={() => setOurToolsSubTab('software')}
-                  className={`px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
+                  className={`flex-1 sm:flex-none justify-center px-4 sm:px-5 py-2.5 rounded-xl text-xs font-mono font-bold uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 ${
                     ourToolsSubTab === 'software'
                       ? 'bg-[#8B5CF6] text-white shadow-[0_0_15px_rgba(139,92,246,0.35)] scale-[1.02]'
                       : 'text-[#A1A8B5] hover:text-white hover:bg-[#171B24]'
@@ -196,7 +196,7 @@ export default function Tools() {
                 {ourToolsData.plugins.map((plugin) => (
                   <div
                     key={plugin.id}
-                    className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-7 sm:p-10 hover:border-[#B7FF3C]/50 transition-all duration-300 shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden"
+                    className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-4 sm:p-10 hover:border-[#B7FF3C]/50 transition-all duration-300 shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden"
                   >
                     {/* Top ambient corner glow */}
                     <div className="absolute top-0 right-0 w-80 h-80 bg-[#B7FF3C]/5 rounded-full blur-[120px] pointer-events-none" />
@@ -223,7 +223,7 @@ export default function Tools() {
                           <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] block font-semibold mb-1">
                             MOD::BEGINNER_PRO_ADDON // REVISION_BETA
                           </span>
-                          <h3 className="font-heading text-3xl sm:text-5xl font-extrabold text-white uppercase tracking-tight">
+                          <h3 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold text-white uppercase tracking-tight">
                             {plugin.name}
                           </h3>
                           <p className="text-xs sm:text-sm font-mono text-[#C4B5FD] mt-1.5 flex items-center gap-2">
@@ -468,7 +468,7 @@ export default function Tools() {
             </Sticker>
           </div>
 
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold uppercase text-white mb-4">
+          <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold uppercase text-white mb-4">
             Need Custom Plugins or Asset Optimization?{' '}
             <span className="text-gradient-lime block mt-1">
               Let's Build It.
@@ -489,7 +489,7 @@ export default function Tools() {
             size="lg"
             icon={ArrowRight}
             iconPosition="right"
-            className="shadow-[0_0_25px_rgba(183,255,60,0.4)]"
+            className="w-full sm:w-auto shadow-[0_0_25px_rgba(183,255,60,0.4)]"
           >
             Discuss Custom Tooling
           </Button>

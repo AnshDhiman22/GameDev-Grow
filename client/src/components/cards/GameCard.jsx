@@ -47,7 +47,7 @@ export default function GameCard({ game, onSelect }) {
       </div>
 
       {/* Card Body */}
-      <div className="p-6 flex-1 flex flex-col justify-between">
+      <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
@@ -58,7 +58,7 @@ export default function GameCard({ game, onSelect }) {
             </span>
           </div>
 
-          <h3 className="font-heading text-2xl font-extrabold text-[#F5F7FA] mb-2.5 group-hover:text-[#B7FF3C] transition-colors">
+          <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#F5F7FA] mb-2.5 group-hover:text-[#B7FF3C] transition-colors">
             {game.title}
           </h3>
 

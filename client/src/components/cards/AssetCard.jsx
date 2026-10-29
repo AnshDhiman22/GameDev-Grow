@@ -63,7 +63,7 @@ export default function AssetCard({ asset, onSelect }) {
       </div>
 
       {/* Card Body Content */}
-      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
         <div>
           {/* Header Subtitle: Client Name or Art Style */}
           <div className="flex items-center justify-between text-[11px] font-mono text-[#A1A8B5] mb-1.5">

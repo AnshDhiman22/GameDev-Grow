@@ -129,7 +129,7 @@ export default function Games() {
             <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] block font-semibold">
               // GAME DEV PRODUCTION // TITLE_01
             </span>
-            <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
+            <h1 className="font-heading text-3xl min-[380px]:text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
               Darkest{' '}
               <span className="text-gradient-lime drop-shadow-[0_0_20px_rgba(183,255,60,0.5)]">
                 Ritual.
@@ -344,7 +344,7 @@ export default function Games() {
             </Sticker>
           </div>
 
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold uppercase text-white mb-4">
+          <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold uppercase text-white mb-4">
             Have a Game Idea or Need Development Support?{' '}
             <span className="text-gradient-lime block mt-1">
               Let's Build It.
@@ -355,7 +355,7 @@ export default function Games() {
             We partner with indie developers and gaming companies to build custom 3D models, game mechanics, and complete mobile or desktop titles.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             <Button
               to="/contact"
               state={{
@@ -366,7 +366,7 @@ export default function Games() {
               size="lg"
               icon={ArrowRight}
               iconPosition="right"
-              className="shadow-[0_0_25px_rgba(183,255,60,0.4)]"
+              className="w-full sm:w-auto shadow-[0_0_25px_rgba(183,255,60,0.4)]"
             >
               Discuss Your Project
             </Button>
@@ -374,6 +374,7 @@ export default function Games() {
               to="/assets"
               variant="secondary"
               size="lg"
+              className="w-full sm:w-auto"
             >
               Browse 3D Assets
             </Button>

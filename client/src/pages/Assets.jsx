@@ -59,7 +59,7 @@ export default function Assets() {
             <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] block font-semibold">
               // 3D MODEL REPOSITORY & PRODUCTION WORKS
             </span>
-            <h1 className="font-heading text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
+            <h1 className="font-heading text-3xl min-[380px]:text-4xl sm:text-6xl lg:text-7xl font-extrabold uppercase tracking-tight text-[#F5F7FA] leading-[1.05]">
               Assets &{' '}
               <span className="text-gradient-lime drop-shadow-[0_0_20px_rgba(183,255,60,0.45)]">
                 Creations.
@@ -72,15 +72,15 @@ export default function Assets() {
           </p>
 
           {/* TWO PRIMARY OPTIONS: Our Assets vs Client Assets Made By Us */}
-          <div className="mt-10 inline-flex flex-wrap items-center justify-center p-2 rounded-2xl bg-[#11141B] border border-[#232936] shadow-[0_15px_40px_rgba(0,0,0,0.6)] gap-2">
+          <div className="mt-8 sm:mt-10 inline-flex flex-col sm:flex-row items-stretch sm:items-center justify-center p-1.5 sm:p-2 rounded-2xl bg-[#11141B] border border-[#232936] shadow-[0_15px_40px_rgba(0,0,0,0.6)] gap-2 w-full sm:w-auto max-w-md sm:max-w-none">
             
             {/* Option 1: Our Assets */}
             <button
               type="button"
               onClick={() => setMainTab('our-assets')}
-              className={`relative flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+              className={`relative flex items-center justify-center gap-2.5 px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer w-full sm:w-auto ${
                 mainTab === 'our-assets'
-                  ? 'bg-[#B7FF3C] text-[#090A0F] shadow-[0_0_25px_rgba(183,255,60,0.45)] scale-[1.02]'
+                  ? 'bg-[#B7FF3C] text-[#090A0F] shadow-[0_0_25px_rgba(183,255,60,0.45)] scale-[1.01]'
                   : 'text-[#A1A8B5] hover:text-white hover:bg-[#171B24]'
               }`}
             >
@@ -95,9 +95,9 @@ export default function Assets() {
             <button
               type="button"
               onClick={() => setMainTab('client-assets')}
-              className={`relative flex items-center gap-2.5 px-6 sm:px-8 py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+              className={`relative flex items-center justify-center gap-2.5 px-4 sm:px-8 py-3 sm:py-3.5 rounded-xl text-xs sm:text-sm font-heading font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer w-full sm:w-auto ${
                 mainTab === 'client-assets'
-                  ? 'bg-[#8B5CF6] text-white shadow-[0_0_25px_rgba(139,92,246,0.45)] scale-[1.02]'
+                  ? 'bg-[#8B5CF6] text-white shadow-[0_0_25px_rgba(139,92,246,0.45)] scale-[1.01]'
                   : 'text-[#A1A8B5] hover:text-white hover:bg-[#171B24]'
               }`}
             >
@@ -120,7 +120,7 @@ export default function Assets() {
         <section className="py-16 sm:py-20 animate-fadeIn">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-8 sm:p-14 text-center shadow-[0_25px_60px_rgba(0,0,0,0.85)] hover:border-[#B7FF3C]/50 transition-all duration-300 overflow-hidden">
+            <div className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-5 sm:p-14 text-center shadow-[0_25px_60px_rgba(0,0,0,0.85)] hover:border-[#B7FF3C]/50 transition-all duration-300 overflow-hidden">
               {/* Top ambient corner glow */}
               <div className="absolute top-0 right-0 w-80 h-80 bg-[#B7FF3C]/10 rounded-full blur-[130px] pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#8B5CF6]/10 rounded-full blur-[130px] pointer-events-none" />
@@ -150,7 +150,7 @@ export default function Assets() {
                   <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] font-semibold block">
                     // OFFICIAL STUDIO STORE PIPELINE
                   </span>
-                  <h2 className="font-heading text-3xl sm:text-5xl font-extrabold uppercase text-white tracking-tight">
+                  <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold uppercase text-white tracking-tight">
                     Our 3D Assets Are Coming Soon
                   </h2>
                 </div>
@@ -192,7 +192,7 @@ export default function Assets() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                   <Button
                     to="/contact"
                     state={{
@@ -201,7 +201,7 @@ export default function Assets() {
                     }}
                     variant="primary"
                     size="md"
-                    className="shadow-[0_0_20px_rgba(183,255,60,0.35)]"
+                    className="w-full sm:w-auto shadow-[0_0_20px_rgba(183,255,60,0.35)]"
                   >
                     Notify Me When Assets Drop
                   </Button>
@@ -214,6 +214,7 @@ export default function Assets() {
                     }}
                     variant="outline"
                     size="md"
+                    className="w-full sm:w-auto"
                   >
                     Need Custom Assets Now?
                   </Button>
@@ -233,7 +234,7 @@ export default function Assets() {
         <section className="py-16 sm:py-20 animate-fadeIn">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-8 sm:p-14 text-center shadow-[0_25px_60px_rgba(0,0,0,0.85)] hover:border-[#8B5CF6]/50 transition-all duration-300 overflow-hidden">
+            <div className="relative bg-[#171B24] border border-[#232936] rounded-3xl p-5 sm:p-14 text-center shadow-[0_25px_60px_rgba(0,0,0,0.85)] hover:border-[#8B5CF6]/50 transition-all duration-300 overflow-hidden">
               {/* Top ambient corner glow */}
               <div className="absolute top-0 right-0 w-80 h-80 bg-[#8B5CF6]/15 rounded-full blur-[130px] pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#B7FF3C]/10 rounded-full blur-[130px] pointer-events-none" />
@@ -263,7 +264,7 @@ export default function Assets() {
                   <span className="text-xs font-mono uppercase tracking-widest text-[#8B5CF6] font-semibold block">
                     // STUDIO CLIENT ARCHIVE & CASE STUDIES
                   </span>
-                  <h2 className="font-heading text-3xl sm:text-5xl font-extrabold uppercase text-white tracking-tight">
+                  <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold uppercase text-white tracking-tight">
                     Client Assets Portfolio Coming Soon
                   </h2>
                 </div>
@@ -305,7 +306,7 @@ export default function Assets() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
                   <Button
                     to="/contact"
                     state={{
@@ -314,7 +315,7 @@ export default function Assets() {
                     }}
                     variant="primary"
                     size="md"
-                    className="shadow-[0_0_20px_rgba(139,92,246,0.35)]"
+                    className="w-full sm:w-auto shadow-[0_0_20px_rgba(139,92,246,0.35)]"
                   >
                     Commission Custom 3D Assets
                   </Button>
@@ -327,6 +328,7 @@ export default function Assets() {
                     }}
                     variant="outline"
                     size="md"
+                    className="w-full sm:w-auto"
                   >
                     Discuss Full Game Project
                   </Button>
@@ -352,7 +354,7 @@ export default function Assets() {
             <span>CUSTOM 3D ASSET COMMISSIONS</span>
           </div>
 
-          <h2 className="font-heading text-3xl sm:text-5xl font-extrabold uppercase text-white tracking-tight">
+          <h2 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold uppercase text-white tracking-tight">
             Need Custom 3D Assets For Your Game?
           </h2>
 
@@ -360,7 +362,7 @@ export default function Assets() {
             Whether you need low-poly mobile props, stylized animated creatures, or photorealistic Nanite-ready hero characters, our studio pipeline delivers clean topology, PBR textures, and engine-ready rigs tailored to your deadline.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2">
             <Button
               to="/contact"
               state={{
@@ -371,7 +373,7 @@ export default function Assets() {
               size="lg"
               icon={ArrowRight}
               iconPosition="right"
-              className="shadow-[0_0_25px_rgba(183,255,60,0.35)]"
+              className="w-full sm:w-auto shadow-[0_0_25px_rgba(183,255,60,0.35)]"
             >
               Commission Custom 3D Assets
             </Button>
@@ -384,6 +386,7 @@ export default function Assets() {
               }}
               variant="outline"
               size="lg"
+              className="w-full sm:w-auto"
             >
               Discuss Full Project
             </Button>

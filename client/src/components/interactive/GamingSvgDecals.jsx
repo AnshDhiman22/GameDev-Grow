@@ -620,7 +620,7 @@ export function Interactive3DVoxelIslandSVG({ className = '', onLayerClick = () 
   const [gemHover, setGemHover] = useState(false);
 
   return (
-    <div className={`relative p-5 rounded-3xl bg-[#11141B]/90 border border-[#232936] shadow-2xl backdrop-blur-md ${className}`}>
+    <div className={`relative p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#11141B]/90 border border-[#232936] shadow-2xl backdrop-blur-md ${className}`}>
       
       {/* Header with layer selector pills */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-[#232936]">
@@ -629,7 +629,7 @@ export function Interactive3DVoxelIslandSVG({ className = '', onLayerClick = () 
           ISOMETRIC_WORLD::DEV_TILES
         </span>
 
-        <div className="flex items-center gap-1 font-mono text-[10px]">
+        <div className="flex flex-wrap items-center gap-1 font-mono text-[10px]">
           {['ALL', 'COLLISION', 'NAVMESH', 'LIGHTING'].map((layer) => (
             <button
               key={layer}

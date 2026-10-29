@@ -20,11 +20,15 @@
 @layer base {
   * {
     border-color: #232936;
+    box-sizing: border-box;
   }
   
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
   }
 
   body {
@@ -32,6 +36,15 @@
     color: #F5F7FA;
     font-family: 'Inter', system-ui, sans-serif;
     overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+  }
+
+  #root {
+    overflow-x: hidden;
+    max-width: 100vw;
+    width: 100%;
+    min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
