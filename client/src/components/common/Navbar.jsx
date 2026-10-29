@@ -71,16 +71,17 @@ export default function Navbar() {
               ))}
             </nav>
 
-            {/* Right CTAs (Theme Mode Switcher & Join Discord) */}
-            <div className="hidden sm:flex items-center gap-3">
-              <ThemeToggle variant="icon" />
+            {/* Right Actions: Theme Toggle, Discord CTA & Responsive Hamburger */}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <ThemeToggle variant="icon" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
 
+              {/* Discord CTA: Full button on sm and up */}
               <a
                 href={discordLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Work Opportunities & Game Dev Community"
-                className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-[0_0_20px_rgba(88,101,242,0.4)] hover:shadow-[0_0_25px_rgba(88,101,242,0.65)] hover:scale-[1.02] cursor-pointer"
+                className="hidden sm:inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-[0_0_20px_rgba(88,101,242,0.4)] hover:shadow-[0_0_25px_rgba(88,101,242,0.65)] hover:scale-[1.02] cursor-pointer"
               >
                 <DiscordIcon className="w-4 h-4 fill-current transition-transform group-hover:scale-110" />
                 <span>Join Discord</span>
@@ -89,82 +90,81 @@ export default function Navbar() {
                 </span>
                 <ExternalLink className="w-3 h-3 opacity-80" />
               </a>
-            </div>
 
-            {/* Mobile Menu Hamburger Toggle, Theme Toggle & Discord CTA */}
-            <div className="flex sm:hidden items-center gap-2">
-              <ThemeToggle variant="icon" className="w-8 h-8 rounded-lg" />
-
+              {/* Discord CTA: Compact button on mobile under sm */}
               <a
                 href={discordLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-heading font-extrabold bg-[#5865F2] hover:bg-[#4752c4] text-white rounded-md shadow-sm"
+                className="inline-flex sm:hidden items-center gap-1.5 px-3 py-1.5 text-xs font-heading font-extrabold bg-[#5865F2] hover:bg-[#4752c4] text-white rounded-lg shadow-sm"
               >
                 <DiscordIcon className="w-3.5 h-3.5 fill-current" />
                 <span>Discord</span>
               </a>
+
+              {/* Hamburger Button: Visible on ALL screens below lg (tablets & mobile) */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-lg bg-[#11141B] border border-[#232936] text-[#A1A8B5] hover:text-white hover:border-[#B7FF3C]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B7FF3C]/50"
+                className="lg:hidden p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-[#11141B] border border-[#232936] text-[#A1A8B5] hover:text-white hover:border-[#B7FF3C]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B7FF3C]/50 cursor-pointer"
                 aria-label="Toggle navigation menu"
                 aria-expanded={mobileMenuOpen}
               >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
               </button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Mobile Sliding Drawer Navigation */}
+      {/* Mobile & Tablet Sliding Drawer Navigation */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          {/* Backdrop */}
+          {/* Backdrop (visible on tablets where drawer does not take 100% width) */}
           <div
             className="fixed inset-0 bg-[#090A0F]/80 backdrop-blur-md transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
           />
 
-          {/* Drawer Content */}
-          <div className="fixed right-0 top-0 bottom-0 w-[290px] max-w-[85vw] bg-[#090A0F] border-l border-[#232936] p-5 sm:p-6 shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300 overflow-y-auto">
+          {/* Drawer Content: 100% full width on mobile phones, sleek 380px drawer on tablets */}
+          <div className="fixed inset-0 sm:inset-y-0 sm:right-0 sm:left-auto w-full sm:w-[380px] sm:max-w-md bg-[#090A0F] sm:border-l border-[#232936] p-6 sm:p-7 shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300 overflow-y-auto">
             <div>
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-6 border-b border-[#232936]">
                 <Logo size="sm" />
                 <button
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-1.5 rounded-lg text-[#A1A8B5] hover:text-white hover:bg-[#171B24]"
+                  className="p-2 rounded-xl text-[#A1A8B5] hover:text-white hover:bg-[#171B24] border border-transparent hover:border-[#232936] transition-colors cursor-pointer"
                   aria-label="Close menu"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-6 h-6" />
                 </button>
               </div>
 
               {/* Navigation links */}
-              <nav className="mt-6 flex flex-col gap-2">
+              <nav className="mt-6 flex flex-col gap-2.5">
                 {siteConfig.navLinks.map((item) => (
                   <NavLink
                     key={item.path}
                     to={item.path}
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-all ${
+                      `flex items-center justify-between px-5 py-3.5 rounded-xl text-base font-medium transition-all ${
                         isActive
                           ? 'bg-[#B7FF3C]/10 text-[#B7FF3C] font-semibold border border-[#B7FF3C]/30 shadow-[0_0_12px_rgba(183,255,60,0.15)]'
                           : 'text-[#A1A8B5] hover:text-white hover:bg-[#11141B]'
                       }`
                     }
                   >
-                    <span>{item.label}</span>
+                    <span className="font-heading font-semibold text-base tracking-wide">{item.label}</span>
                     <span className="text-xs font-mono text-[#A1A8B5]/60">0{siteConfig.navLinks.indexOf(item) + 1}</span>
                   </NavLink>
                 ))}
               </nav>
 
-              {/* Theme Mode Switcher in Mobile Drawer */}
-              <div className="mt-5 pt-5 border-t border-[#232936]">
+              {/* Theme Mode Switcher in Drawer */}
+              <div className="mt-6 pt-5 border-t border-[#232936]">
                 <ThemeToggle variant="full" />
               </div>
             </div>
@@ -185,7 +185,7 @@ export default function Navbar() {
                 href={discordLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(88,101,242,0.4)] transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(88,101,242,0.4)] transition-all cursor-pointer"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <DiscordIcon className="w-4 h-4 fill-current" />
