@@ -73,7 +73,8 @@ export default function Navbar() {
 
             {/* Right Actions: Theme Toggle, Discord CTA & Responsive Hamburger */}
             <div className="flex items-center gap-2 sm:gap-3">
-              <ThemeToggle variant="icon" className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
+              {/* Theme toggle: Hidden in mobile/Android header view, only accessible in menu drawer */}
+              <ThemeToggle variant="icon" className="hidden sm:inline-flex w-10 h-10 rounded-xl" />
 
               {/* Discord CTA: Full button on sm and up */}
               <a

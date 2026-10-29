@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import {
+  unlockAudio,
+  playRifleShot,
+  playTargetImpact,
+  playCasingPing,
+} from '../../utils/audio';
 
 export default function GamingIntroLoader({ onComplete }) {
   const [progress, setProgress] = useState(0);
@@ -10,12 +16,90 @@ export default function GamingIntroLoader({ onComplete }) {
   const [casings, setCasings] = useState([]);
   const [impacts, setImpacts] = useState([]);
   const [screenShake, setScreenShake] = useState(false);
+  
+  // Default sound to true, remembering user preference if saved
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem('gamedev_intro_sound');
+      return saved !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
 
   const requestRef = useRef(null);
   const lastShotTimeRef = useRef(0);
   const bulletIdRef = useRef(0);
   const casingIdRef = useRef(0);
   const impactIdRef = useRef(0);
+  const soundEnabledRef = useRef(true);
+
+  // Sync ref for animation loop
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  // Automatically unlock audio immediately on mount & listen for any first gesture
+  useEffect(() => {
+    // Attempt instant unlock on page load/reload
+    unlockAudio().then((unlocked) => {
+      if (unlocked) setAudioUnlocked(true);
+    });
+
+    const handleFirstGesture = () => {
+      unlockAudio().then((unlocked) => {
+        if (unlocked) setAudioUnlocked(true);
+      });
+    };
+
+    window.addEventListener('pointerdown', handleFirstGesture, { once: true });
+    window.addEventListener('touchstart', handleFirstGesture, { once: true });
+    window.addEventListener('mousedown', handleFirstGesture, { once: true });
+    window.addEventListener('keydown', handleFirstGesture, { once: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('touchstart', handleFirstGesture);
+      window.removeEventListener('mousedown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, []);
+
+  const toggleSound = (e) => {
+    e.stopPropagation();
+
+    // If audio was not yet unlocked, clicking directly unlocks and activates it
+    if (!audioUnlocked) {
+      setSoundEnabled(true);
+      try {
+        localStorage.setItem('gamedev_intro_sound', 'true');
+      } catch {}
+      unlockAudio().then((unlocked) => {
+        if (unlocked) setAudioUnlocked(true);
+      });
+      return;
+    }
+
+    // If already active, toggle mute/unmute normally
+    const nextState = !soundEnabled;
+    setSoundEnabled(nextState);
+    try {
+      localStorage.setItem('gamedev_intro_sound', String(nextState));
+    } catch {}
+    if (nextState) {
+      unlockAudio().then((unlocked) => {
+        if (unlocked) setAudioUnlocked(true);
+      });
+    }
+  };
+
+  const handleScreenClick = () => {
+    setSoundEnabled(true);
+    unlockAudio().then((unlocked) => {
+      if (unlocked) setAudioUnlocked(true);
+    });
+  };
 
   // Trigger Exit
   const triggerExit = () => {
@@ -39,8 +123,8 @@ export default function GamingIntroLoader({ onComplete }) {
   // Main Assault Rifle Firing & Progress Loop
   useEffect(() => {
     const startTime = Date.now();
-    const duration = 1100; // ~1.1s quick, punchy assault rifle burst
-    const shotInterval = 95; // Fast automatic fire rate (~600 RPM)
+    const duration = 1600; // ~1.6s satisfying automatic fire sequence
+    const shotInterval = 90; // High rate-of-fire assault burst (~660 RPM)
 
     let lastTime = performance.now();
 
@@ -55,6 +139,14 @@ export default function GamingIntroLoader({ onComplete }) {
       // 1. Fire next assault rifle round
       if (currentTime - lastShotTimeRef.current >= shotInterval && pct < 100) {
         lastShotTimeRef.current = currentTime;
+
+        // Play gunfire sound effect
+        if (soundEnabledRef.current) {
+          playRifleShot();
+          if (Math.random() > 0.45) {
+            setTimeout(() => playCasingPing(), 40);
+          }
+        }
 
         // Recoil kickback & muzzle flash
         setRecoil(true);
@@ -103,6 +195,9 @@ export default function GamingIntroLoader({ onComplete }) {
 
           // Target is located at x=720
           if (nextX >= 720) {
+            if (soundEnabledRef.current) {
+              playTargetImpact();
+            }
             const impId = ++impactIdRef.current;
             setImpacts((prevImp) => [
               ...prevImp,
@@ -143,7 +238,7 @@ export default function GamingIntroLoader({ onComplete }) {
       });
 
       if (pct >= 100) {
-        setTimeout(() => triggerExit(), 80);
+        setTimeout(() => triggerExit(), 120);
       } else {
         requestRef.current = requestAnimationFrame(loop);
       }
@@ -158,8 +253,8 @@ export default function GamingIntroLoader({ onComplete }) {
 
   return (
     <div
-      onClick={triggerExit}
-      className={`gaming-intro-loader fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090A0F] select-none cursor-pointer overflow-hidden transition-all duration-500 ${
+      onClick={handleScreenClick}
+      className={`gaming-intro-loader fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090A0F] select-none overflow-hidden transition-all duration-500 ${
         isExiting ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
@@ -167,6 +262,29 @@ export default function GamingIntroLoader({ onComplete }) {
       <div className="absolute inset-0 bg-tech-grid opacity-20 pointer-events-none" />
       <div className="absolute top-1/2 left-1/3 -translate-y-1/2 w-[700px] h-[500px] bg-[#B7FF3C]/10 rounded-full blur-[170px] pointer-events-none" />
       <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[450px] h-[450px] bg-[#8B5CF6]/15 rounded-full blur-[150px] pointer-events-none" />
+
+      {/* Top Left Audio Toggle */}
+      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-30">
+        <button
+          type="button"
+          onClick={toggleSound}
+          className="group inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#11141B]/85 border border-[#232936] text-[#A1A8B5] hover:text-[#B7FF3C] hover:border-[#B7FF3C]/50 backdrop-blur-md transition-all cursor-pointer font-mono font-bold tracking-wider uppercase text-xs shadow-lg"
+          title={soundEnabled ? 'Mute Gunfire Audio' : 'Unmute Gunfire Audio'}
+          aria-label={soundEnabled ? 'Mute Gunfire Audio' : 'Unmute Gunfire Audio'}
+        >
+          {soundEnabled ? (
+            <>
+              <Volume2 className="w-3.5 h-3.5 text-[#B7FF3C] animate-pulse" />
+              <span className="text-[#F5F7FA]">AUDIO: ON</span>
+            </>
+          ) : (
+            <>
+              <VolumeX className="w-3.5 h-3.5 text-red-400" />
+              <span>AUDIO: MUTED</span>
+            </>
+          )}
+        </button>
+      </div>
 
       {/* Top Right Skip Button */}
       <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30">
@@ -604,6 +722,19 @@ export default function GamingIntroLoader({ onComplete }) {
               />
             </div>
 
+            {/* Audio Unlock Helper Prompt if browser has autoplay restrictions */}
+            {!audioUnlocked && soundEnabled && (
+              <div className="pt-2 flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleScreenClick}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#11141B] border border-[#B7FF3C]/50 text-[#B7FF3C] font-mono text-[10px] tracking-wider uppercase animate-pulse hover:bg-[#B7FF3C]/10 transition-colors cursor-pointer shadow-[0_0_15px_rgba(183,255,60,0.2)]"
+                >
+                  <Volume2 className="w-3 h-3 text-[#B7FF3C]" />
+                  <span>Tap to enable gunfire audio</span>
+                </button>
+              </div>
+            )}
           </div>
 
         </div>
