@@ -81,3 +81,39 @@ npm run build
 ```
 
 The compiled, minified static files will be generated in `client/dist/`, ready for any static web host or CDN.
+
+---
+
+## ⚡ Deploy to Vercel
+
+The site is fully pre-configured and optimized for **Vercel** with:
+- **SPA Route Rewrites** (resolves `/about`, `/games`, `/assets`, `/tools`, `/contact` without 404s).
+- **Fast Edge CDN Caching** for immutable static bundles and assets (`Cache-Control: public, max-age=31536000, immutable`).
+- **Code-Splitting & Three.js Chunk Optimization** in Vite.
+- **Security Headers** (`X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection`).
+
+### Option 1: Deploy with Git & Vercel Dashboard (Recommended)
+
+1. Push this project to your **GitHub** (or GitLab/Bitbucket) repository.
+2. Go to [vercel.com](https://vercel.com) and click **"Add New Project"**.
+3. Select your repository.
+4. Vercel automatically detects Vite:
+   - **Framework Preset**: `Vite`
+   - **Build Command**: `npm run build` *(auto-configured via `vercel.json`)*
+   - **Output Directory**: `client/dist` *(auto-configured via `vercel.json`)*
+5. Click **"Deploy"**. Your site will be live on a global CDN URL in ~30 seconds!
+
+### Option 2: Deploy directly via Vercel CLI
+
+In your terminal from the project root:
+
+```bash
+# Install and run Vercel CLI
+npx vercel
+```
+
+Follow the interactive prompts (press Enter to accept defaults). To deploy to production:
+
+```bash
+npx vercel --prod
+```

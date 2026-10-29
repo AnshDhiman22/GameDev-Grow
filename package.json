@@ -1,8 +1,14 @@
 {
   "name": "gamedev-grow",
   "version": "1.0.0",
+  "private": true,
   "description": "GameDev Grow - Game Development & 3D Art Studio Website (Static Vite + React)",
+  "workspaces": [
+    "client"
+  ],
   "scripts": {
+    "install:all": "npm install --prefix client",
+    "postinstall": "npm install --prefix client",
     "dev": "npm run dev --prefix client",
     "build": "npm run build --prefix client",
     "preview": "npm run preview --prefix client"
