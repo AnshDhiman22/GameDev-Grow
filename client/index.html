@@ -8,6 +8,21 @@
     <meta name="description" content="GameDev Grow is a premier game development and 3D art studio providing custom 3D modeling, game-ready assets, environment design, and complete game production." />
     <meta name="keywords" content="game development, 3D modeling, game-ready assets, indie game studio, environment design, Unreal Engine, Unity, Blender, 3D art" />
     <meta name="theme-color" content="#090A0F" />
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('gamedev_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.documentElement.style.colorScheme = 'light';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#F8FAFC');
+          }
+        } catch(e) {}
+      })();
+    </script>
     
     <!-- Open Graph / Meta -->
     <meta property="og:type" content="website" />

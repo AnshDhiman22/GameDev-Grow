@@ -4,6 +4,7 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import ScrollToTop from './components/common/ScrollToTop';
 import GamingIntroLoader from './components/common/GamingIntroLoader';
+import { ThemeProvider } from './context/ThemeContext';
 
 // Route-level code splitting with React.lazy
 const Home = lazy(() => import('./pages/Home'));
@@ -56,28 +57,28 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(true);
 
   return (
-    <>
+    <ThemeProvider>
       {showIntro && <GamingIntroLoader onComplete={() => setShowIntro(false)} />}
       <Router>
         <ScrollToTop />
-        <div className="min-h-screen bg-[#090A0F] text-[#F5F7FA] flex flex-col selection:bg-[#B7FF3C] selection:text-[#090A0F]">
-        <Navbar />
-        <main className="flex-1">
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/games" element={<Games />} />
-              <Route path="/assets" element={<Assets />} />
-              <Route path="/tools" element={<Tools />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </main>
-        <Footer />
-      </div>
-    </Router>
-  </>
+        <div className="min-h-screen bg-[#090A0F] text-[#F5F7FA] flex flex-col selection:bg-[#B7FF3C] selection:text-[#090A0F] transition-colors duration-300">
+          <Navbar />
+          <main className="flex-1">
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/games" element={<Games />} />
+                <Route path="/assets" element={<Assets />} />
+                <Route path="/tools" element={<Tools />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </main>
+          <Footer />
+        </div>
+      </Router>
+    </ThemeProvider>
   );
 }

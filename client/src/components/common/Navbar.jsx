@@ -3,6 +3,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowUpRight, Sparkles, ExternalLink } from 'lucide-react';
 import Logo from './Logo';
 import Button from './Button';
+import ThemeToggle from './ThemeToggle';
 import { siteConfig } from '../../data/siteConfig';
 
 // Official Discord SVG Logo
@@ -70,8 +71,10 @@ export default function Navbar() {
               ))}
             </nav>
 
-            {/* Right CTAs (Join Discord: Work Opportunities & Game Dev Community) */}
+            {/* Right CTAs (Theme Mode Switcher & Join Discord) */}
             <div className="hidden sm:flex items-center gap-3">
+              <ThemeToggle variant="icon" />
+
               <a
                 href={discordLink}
                 target="_blank"
@@ -88,8 +91,10 @@ export default function Navbar() {
               </a>
             </div>
 
-            {/* Mobile Menu Hamburger Toggle & Discord CTA */}
+            {/* Mobile Menu Hamburger Toggle, Theme Toggle & Discord CTA */}
             <div className="flex sm:hidden items-center gap-2">
+              <ThemeToggle variant="icon" className="w-8 h-8 rounded-lg" />
+
               <a
                 href={discordLink}
                 target="_blank"
@@ -157,6 +162,11 @@ export default function Navbar() {
                   </NavLink>
                 ))}
               </nav>
+
+              {/* Theme Mode Switcher in Mobile Drawer */}
+              <div className="mt-5 pt-5 border-t border-[#232936]">
+                <ThemeToggle variant="full" />
+              </div>
             </div>
 
             {/* Bottom Join Discord Button & Community Purpose */}

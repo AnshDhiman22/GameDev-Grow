@@ -4,9 +4,11 @@ import { Eye, RotateCw, Box, Layers, Zap, X, ArrowUpRight, Cpu, ExternalLink, Sh
 import Modal from '../common/Modal';
 import Button from '../common/Button';
 import Badge from '../common/Badge';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function ModelViewerModal({ asset, isOpen, onClose }) {
   const mountRef = useRef(null);
+  const { isDark } = useTheme();
   const [wireframe, setWireframe] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
   const [shadingMode, setShadingMode] = useState('pbr'); // 'pbr', 'normals', 'wireframe'
@@ -29,17 +31,18 @@ export default function ModelViewerModal({ asset, isOpen, onClose }) {
     // 1. Scene & Camera
     const scene = new THREE.Scene();
     sceneRef.current = scene;
-    scene.background = new THREE.Color(0x090A0F);
+    const isLightMode = !isDark;
+    scene.background = new THREE.Color(isLightMode ? 0xF8FAFC : 0x090A0F);
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.set(0, 2, 7);
     cameraRef.current = camera;
 
     // 2. Lights
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+    const ambientLight = new THREE.AmbientLight(0xffffff, isLightMode ? 1.0 : 0.7);
     scene.add(ambientLight);
 
-    const mainLight = new THREE.DirectionalLight(0xB7FF3C, 2.0);
+    const mainLight = new THREE.DirectionalLight(isLightMode ? 0x16A34A : 0xB7FF3C, 2.0);
     mainLight.position.set(5, 10, 7);
     scene.add(mainLight);
 
@@ -48,7 +51,12 @@ export default function ModelViewerModal({ asset, isOpen, onClose }) {
     scene.add(rimLight);
 
     // 3. Grid Floor helper
-    const gridHelper = new THREE.GridHelper(10, 20, 0xB7FF3C, 0x232936);
+    const gridHelper = new THREE.GridHelper(
+      10,
+      20,
+      isLightMode ? 0x16A34A : 0xB7FF3C,
+      isLightMode ? 0xCBD5E1 : 0x232936
+    );
     gridHelper.position.y = -2;
     scene.add(gridHelper);
 
@@ -91,7 +99,7 @@ export default function ModelViewerModal({ asset, isOpen, onClose }) {
 
     // Wireframe Overlay
     const wireMat = new THREE.MeshBasicMaterial({
-      color: 0xB7FF3C,
+      color: isLightMode ? 0x16A34A : 0xB7FF3C,
       wireframe: true,
       transparent: true,
       opacity: 0.4,
@@ -195,7 +203,7 @@ export default function ModelViewerModal({ asset, isOpen, onClose }) {
       wireMat.dispose();
       renderer.dispose();
     };
-  }, [isOpen, asset]);
+  }, [isOpen, asset, isDark]);
 
   // Update wireframe / shading mode
   useEffect(() => {

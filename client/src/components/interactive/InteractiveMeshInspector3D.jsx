@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Eye, Layers, RotateCw, Sparkles, Box, Sun, Shield } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function InteractiveMeshInspector3D({
   className = '',
@@ -8,6 +9,7 @@ export default function InteractiveMeshInspector3D({
   accentColor = 0xB7FF3C,
 }) {
   const mountRef = useRef(null);
+  const { isDark } = useTheme();
   const [wireframeOnly, setWireframeOnly] = useState(false);
   const [geoMode, setGeoMode] = useState(initialGeometry); // 'core', 'knot', 'crystal', 'cube'
   const [autoRotate, setAutoRotate] = useState(true);
@@ -81,7 +83,12 @@ export default function InteractiveMeshInspector3D({
     scene.add(meshGroup);
 
     // Grid Floor
-    const gridHelper = new THREE.GridHelper(10, 20, 0xB7FF3C, 0x232936);
+    const gridHelper = new THREE.GridHelper(
+      10,
+      20,
+      isDark ? 0xB7FF3C : 0x16A34A,
+      isDark ? 0x232936 : 0xCBD5E1
+    );
     gridHelper.position.y = -2.5;
     scene.add(gridHelper);
 
@@ -199,7 +206,7 @@ export default function InteractiveMeshInspector3D({
       }
       renderer.dispose();
     };
-  }, []);
+  }, [isDark]);
 
   // Update geometry helper
   const updateGeometry = (type, wireframe, group) => {

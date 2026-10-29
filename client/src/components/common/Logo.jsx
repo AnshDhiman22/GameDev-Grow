@@ -35,7 +35,7 @@ export default function Logo({ size = 'md', className = '', showText = true }) {
             stroke="#B7FF3C"
             strokeWidth="2"
             strokeLinejoin="round"
-            className="transition-colors duration-300 group-hover:stroke-[#C6FF59]"
+            className="logo-hexagon transition-colors duration-300 group-hover:stroke-[#C6FF59]"
           />
           {/* 3D Internal Axes */}
           <path

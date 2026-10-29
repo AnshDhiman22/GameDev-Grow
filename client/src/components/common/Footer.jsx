@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, Mail, ShieldCheck, ExternalLink, Sparkles } from 'lucide-react';
 import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
 import { siteConfig } from '../../data/siteConfig';
 import { services } from '../../data/services';
 
@@ -135,16 +136,19 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Back to top button */}
-          <button
-            type="button"
-            onClick={scrollToTop}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#11141B] border border-[#232936] text-[#F5F7FA] hover:text-[#B7FF3C] hover:border-[#B7FF3C]/40 transition-all duration-200 cursor-pointer shadow-sm active:scale-95"
-            aria-label="Back to top of page"
-          >
-            <span>Back to Top</span>
-            <ArrowUp className="w-4 h-4 text-[#B7FF3C]" />
-          </button>
+          {/* Theme Switcher & Back to top button */}
+          <div className="flex items-center gap-3">
+            <ThemeToggle variant="pill" />
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#11141B] border border-[#232936] text-[#F5F7FA] hover:text-[#B7FF3C] hover:border-[#B7FF3C]/40 transition-all duration-200 cursor-pointer shadow-sm active:scale-95"
+              aria-label="Back to top of page"
+            >
+              <span>Back to Top</span>
+              <ArrowUp className="w-4 h-4 text-[#B7FF3C]" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

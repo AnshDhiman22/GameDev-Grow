@@ -159,7 +159,7 @@ export default function GamingIntroLoader({ onComplete }) {
   return (
     <div
       onClick={triggerExit}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090A0F] select-none cursor-pointer overflow-hidden transition-all duration-500 ${
+      className={`gaming-intro-loader fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#090A0F] select-none cursor-pointer overflow-hidden transition-all duration-500 ${
         isExiting ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >

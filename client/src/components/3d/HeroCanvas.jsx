@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function HeroCanvas() {
   const mountRef = useRef(null);
+  const { isDark } = useTheme();
 
   useEffect(() => {
     const currentMount = mountRef.current;
@@ -41,10 +43,10 @@ export default function HeroCanvas() {
     
     // Wireframe material with Lime accent
     const wireframeMaterial = new THREE.MeshBasicMaterial({
-      color: 0xB7FF3C,
+      color: isDark ? 0xB7FF3C : 0x16A34A,
       wireframe: true,
       transparent: true,
-      opacity: 0.35,
+      opacity: isDark ? 0.35 : 0.6,
     });
     const wireframeMesh = new THREE.Mesh(geometry, wireframeMaterial);
     mainGroup.add(wireframeMesh);
@@ -52,17 +54,17 @@ export default function HeroCanvas() {
     // Inner core with purple translucent facets
     const innerGeometry = new THREE.IcosahedronGeometry(5.2, 0);
     const innerMaterial = new THREE.MeshBasicMaterial({
-      color: 0x8B5CF6,
+      color: isDark ? 0x8B5CF6 : 0x7C3AED,
       wireframe: true,
       transparent: true,
-      opacity: 0.45,
+      opacity: isDark ? 0.45 : 0.65,
     });
     const innerMesh = new THREE.Mesh(innerGeometry, innerMaterial);
     mainGroup.add(innerMesh);
 
     // Glowing vertex points
     const pointsMaterial = new THREE.PointsMaterial({
-      color: 0xB7FF3C,
+      color: isDark ? 0xB7FF3C : 0x15803D,
       size: 0.35,
       transparent: true,
       opacity: 0.85,
@@ -83,10 +85,10 @@ export default function HeroCanvas() {
 
     particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMaterial = new THREE.PointsMaterial({
-      color: 0x8B5CF6,
+      color: isDark ? 0x8B5CF6 : 0x6D28D9,
       size: 0.22,
       transparent: true,
-      opacity: 0.5,
+      opacity: isDark ? 0.5 : 0.65,
     });
     const particles = new THREE.Points(particleGeometry, particleMaterial);
     scene.add(particles);
@@ -169,7 +171,7 @@ export default function HeroCanvas() {
       particleMaterial.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [isDark]);
 
   return (
     <div
