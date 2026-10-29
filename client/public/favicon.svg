@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <rect width="48" height="48" rx="12" fill="#090A0F"/>
+  <rect x="1" y="1" width="46" height="46" rx="11" stroke="#B7FF3C" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- Isometric 3D Polygon Cube / G Growth motif -->
+  <path d="M24 7L38 15V33L24 41L10 33V15L24 7Z" stroke="#B7FF3C" stroke-width="2" stroke-linejoin="round" fill="#11141B" fill-opacity="0.9"/>
+  <!-- Isometric inner axes -->
+  <path d="M24 7V23M38 15L24 23M10 15L24 23" stroke="#8B5CF6" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Growth arrow / G accent -->
+  <path d="M24 23V39M24 23L38 31" stroke="#B7FF3C" stroke-width="2" stroke-linecap="round"/>
+  <!-- Neon vertex dots -->
+  <circle cx="24" cy="7" r="2.2" fill="#B7FF3C"/>
+  <circle cx="38" cy="15" r="2" fill="#8B5CF6"/>
+  <circle cx="10" cy="15" r="2" fill="#8B5CF6"/>
+  <circle cx="24" cy="23" r="2.5" fill="#B7FF3C"/>
+  <circle cx="38" cy="33" r="2" fill="#B7FF3C"/>
+  <circle cx="24" cy="41" r="2.2" fill="#B7FF3C"/>
+</svg>

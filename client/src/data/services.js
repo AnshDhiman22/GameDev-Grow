@@ -1,0 +1,78 @@
+/**
+ * Services data for GameDev Grow studio
+ */
+
+export const services = [
+  {
+    id: '3d-modeling',
+    title: '3D Modeling',
+    tagline: 'High-Fidelity Sculpting & Hard-Surface Modeling',
+    shortDesc: 'Characters, creatures, props, weapons, vehicles, environments, and custom game-ready 3D models.',
+    fullDesc: 'We sculpt and model custom 3D assets crafted to your exact concept art and technical requirements. From organic high-resolution creature sculpts to precision hard-surface sci-fi machinery, we ensure clean edge flow, realistic silhouettes, and optimized quad/tri distributions.',
+    features: [
+      'Character & Creature Sculpting (ZBrush / Blender)',
+      'Hard-Surface Weapon & Sci-Fi Vehicle Modeling',
+      'Prop & Hero Asset Creation',
+      'Clean Retopology with Optimized Edge Loops',
+      'Bespoke Art Style Matching (Stylized, PBR, Realism)',
+    ],
+    icon: 'Box',
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80',
+    color: '#B7FF3C',
+    inquiryTag: '3D Modeling',
+  },
+  {
+    id: 'game-ready-assets',
+    title: 'Game-Ready Assets',
+    tagline: 'Production-Ready PBR Textures & Clean Topology',
+    shortDesc: 'Optimized assets, 4K/2K PBR materials, modular props, and environment kits ready for direct engine import.',
+    fullDesc: 'Game production demands more than beautiful renders—it requires assets that perform flawlessly in runtime. We deliver fully unwrapped, channel-packed PBR materials (Roughness, Metallic, Ambient Occlusion, Normal), custom collision hulls, and multi-tier LODs.',
+    features: [
+      'PBR Texturing in Substance 3D Painter (ORM / RMA Packing)',
+      'Multi-Level LOD Generation (LOD0 to LOD4)',
+      'Optimized UV Layouts with Minimized Seams & Texel Density',
+      'Custom Simplified Collision Meshes (UCX / Box)',
+      'Game Engine Native Export (.fbx, .blend, glTF / USDZ)',
+    ],
+    icon: 'Layers',
+    image: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=80',
+    color: '#8B5CF6',
+    inquiryTag: 'Game-Ready Assets',
+  },
+  {
+    id: 'game-development',
+    title: 'Game Development',
+    tagline: 'Mechanics Prototyping & Systems Engineering',
+    shortDesc: 'Gameplay systems, player mechanics, prototyping, interactive environments, and cross-engine technical support.',
+    fullDesc: 'Need hands-on development firepower? We engineer rock-solid player movement controllers, combat mechanics, inventory systems, AI behavior trees, and modular game frameworks in Unreal Engine 5 (C++ / Blueprints), Unity (C#), and Godot 4.',
+    features: [
+      'Fast-Turnaround Gameplay Prototyping & Greyboxing',
+      'Character Controllers & Physics-Based Mechanics',
+      'Unreal Engine 5 Blueprints & C++ Systems',
+      'Unity Gameplay Systems & UI Architecture',
+      'Shader Development & Interactive VFX Integration',
+    ],
+    icon: 'Gamepad2',
+    image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1000&q=80',
+    color: '#B7FF3C',
+    inquiryTag: 'Game Development',
+  },
+  {
+    id: 'environment-world-design',
+    title: 'Environment & World Design',
+    tagline: 'Atmospheric World-Building & Modular Sets',
+    shortDesc: 'Level environments, modular kitbashing, world-building, terrain sculpting, and immersive scene lighting.',
+    fullDesc: 'We construct believable, atmospheric game spaces that tell a visual story. From modular sci-fi corridors and neon cyberpunk alleys to fantasy dungeon labyrinths and sprawling nature biomes, our environments are built for player exploration and visual impact.',
+    features: [
+      'Modular Environment Kit Architecture (Grid-Snapping)',
+      'Volumetric Lighting, Lumen, & Atmospheric Set Dressing',
+      'Terrain Heightmaps, Splatmaps, & Foliage Distribution',
+      'Environmental Storytelling & Prop Placements',
+      'Performance Optimization (Nanite, Occlusion Culling)',
+    ],
+    icon: 'Compass',
+    image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1000&q=80',
+    color: '#8B5CF6',
+    inquiryTag: 'Environment Design',
+  },
+];

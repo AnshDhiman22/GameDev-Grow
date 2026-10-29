@@ -1,0 +1,189 @@
+import React, { useState, useEffect } from 'react';
+import { NavLink, Link, useLocation } from 'react-router-dom';
+import { Menu, X, ArrowUpRight, Sparkles, ExternalLink } from 'lucide-react';
+import Logo from './Logo';
+import Button from './Button';
+import { siteConfig } from '../../data/siteConfig';
+
+// Official Discord SVG Logo
+function DiscordIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} xmlns="http://www.w3.org/2000/svg">
+      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+    </svg>
+  );
+}
+
+export default function Navbar() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
+
+  const discordLink = siteConfig.discordUrl || 'https://discord.gg/kcs6S4Fwav';
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  return (
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          isScrolled
+            ? 'bg-[#090A0F]/90 backdrop-blur-md border-b border-[#232936] py-3.5 shadow-2xl'
+            : 'bg-transparent py-5'
+        }`}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            {/* Logo */}
+            <Logo size="md" />
+
+            {/* Desktop Navigation Links */}
+            <nav className="hidden lg:flex items-center gap-1 bg-[#11141B]/80 backdrop-blur-md border border-[#232936] px-3 py-1.5 rounded-full shadow-inner">
+              {siteConfig.navLinks.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  className={({ isActive }) =>
+                    `px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-200 ${
+                      isActive
+                        ? 'text-[#B7FF3C] bg-[#B7FF3C]/10 font-semibold shadow-[0_0_12px_rgba(183,255,60,0.15)]'
+                        : 'text-[#A1A8B5] hover:text-[#F5F7FA] hover:bg-[#171B24]'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+
+            {/* Right CTAs (Join Discord: Work Opportunities & Game Dev Community) */}
+            <div className="hidden sm:flex items-center gap-3">
+              <a
+                href={discordLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Work Opportunities & Game Dev Community"
+                className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-xs uppercase tracking-wider transition-all duration-300 shadow-[0_0_20px_rgba(88,101,242,0.4)] hover:shadow-[0_0_25px_rgba(88,101,242,0.65)] hover:scale-[1.02] cursor-pointer"
+              >
+                <DiscordIcon className="w-4 h-4 fill-current transition-transform group-hover:scale-110" />
+                <span>Join Discord</span>
+                <span className="hidden xl:inline text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/25 text-[#B7FF3C] font-bold">
+                  Work & Community
+                </span>
+                <ExternalLink className="w-3 h-3 opacity-80" />
+              </a>
+            </div>
+
+            {/* Mobile Menu Hamburger Toggle & Discord CTA */}
+            <div className="flex sm:hidden items-center gap-2">
+              <a
+                href={discordLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-heading font-extrabold bg-[#5865F2] hover:bg-[#4752c4] text-white rounded-md shadow-sm"
+              >
+                <DiscordIcon className="w-3.5 h-3.5 fill-current" />
+                <span>Discord</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 rounded-lg bg-[#11141B] border border-[#232936] text-[#A1A8B5] hover:text-white hover:border-[#B7FF3C]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B7FF3C]/50"
+                aria-label="Toggle navigation menu"
+                aria-expanded={mobileMenuOpen}
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Sliding Drawer Navigation */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-[#090A0F]/80 backdrop-blur-md transition-opacity"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+
+          {/* Drawer Content */}
+          <div className="fixed right-0 top-0 bottom-0 w-[290px] max-w-[85vw] bg-[#090A0F] border-l border-[#232936] p-6 shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-right duration-300">
+            <div>
+              {/* Drawer Header */}
+              <div className="flex items-center justify-between pb-6 border-b border-[#232936]">
+                <Logo size="sm" />
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1.5 rounded-lg text-[#A1A8B5] hover:text-white hover:bg-[#171B24]"
+                  aria-label="Close menu"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Navigation links */}
+              <nav className="mt-6 flex flex-col gap-2">
+                {siteConfig.navLinks.map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-all ${
+                        isActive
+                          ? 'bg-[#B7FF3C]/10 text-[#B7FF3C] font-semibold border border-[#B7FF3C]/30 shadow-[0_0_12px_rgba(183,255,60,0.15)]'
+                          : 'text-[#A1A8B5] hover:text-white hover:bg-[#11141B]'
+                      }`
+                    }
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-xs font-mono text-[#A1A8B5]/60">0{siteConfig.navLinks.indexOf(item) + 1}</span>
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
+
+            {/* Bottom Join Discord Button & Community Purpose */}
+            <div className="pt-6 border-t border-[#232936] flex flex-col gap-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 text-xs font-mono text-[#A1A8B5]">
+                  <span className="w-2 h-2 rounded-full bg-[#5865F2] animate-pulse" />
+                  <span className="text-[#C4B5FD] font-bold">Work Opportunities & Community</span>
+                </div>
+                <p className="text-[11px] font-mono text-[#A1A8B5] leading-relaxed">
+                  Join our Discord server for game dev collaborations, client work & community networking.
+                </p>
+              </div>
+
+              <a
+                href={discordLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-[#5865F2] hover:bg-[#4752c4] text-white font-heading font-extrabold text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(88,101,242,0.4)] transition-all cursor-pointer"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <DiscordIcon className="w-4 h-4 fill-current" />
+                <span>Join Discord Community</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

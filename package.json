@@ -1,0 +1,10 @@
+{
+  "name": "gamedev-grow",
+  "version": "1.0.0",
+  "description": "GameDev Grow - Game Development & 3D Art Studio Website (Static Vite + React)",
+  "scripts": {
+    "dev": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "preview": "npm run preview --prefix client"
+  }
+}
