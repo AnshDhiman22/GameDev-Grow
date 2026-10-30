@@ -1,14 +1,16 @@
 /**
- * Central Real-Time Tracker Engine for Vercel Serverless
+ * Central Real-Time Tracker Engine for Vercel Serverless & Local Dev
  * Synchronized with Indian Standard Time (IST - Asia/Kolkata)
  *
- * Primary Database: MongoDB Atlas
- * Fallback: In-Memory (if MONGODB_URI is not set or connecting)
+ * Stores live numeric metrics in MongoDB Atlas collection `tracker_metrics`:
+ *   - onlineRightNow: Active users right now (increases on enter, decreases on exit)
+ *   - last24Hours: Unique visitors today (IST)
+ *   - last1Month: Unique visitors this month (IST)
  */
 
 import { getDatabase } from './mongodb.js';
 
-// In-memory fallback structures
+// In-memory fallback structures (when MongoDB is connecting or fallback)
 const memorySessions = new Map(); // sessionId -> timestamp
 const memoryDaily = new Map();    // dateKey -> Set of ids
 const memoryMonthly = new Map();  // monthKey -> Set of ids
@@ -19,17 +21,18 @@ async function ensureIndexes(db) {
   if (indexesInitialized || !db) return;
   indexesInitialized = true;
   try {
-    const sessionsColl = db.collection('gmd_active_sessions');
-    const dailyColl = db.collection('gmd_daily_visitors');
-    const monthlyColl = db.collection('gmd_monthly_visitors');
+    const sessionsColl = db.collection('tracker_sessions');
+    const dailyColl = db.collection('tracker_daily_visitors');
+    const monthlyColl = db.collection('tracker_monthly_visitors');
 
     await Promise.allSettled([
-      sessionsColl.createIndex({ lastSeen: 1 }, { expireAfterSeconds: 60 }),
+      // Auto-prune stale sessions from DB after 45 seconds
+      sessionsColl.createIndex({ lastSeen: 1 }, { expireAfterSeconds: 45 }),
       sessionsColl.createIndex({ sessionId: 1 }),
       dailyColl.createIndex({ dateKey: 1 }),
-      dailyColl.createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }), // 30 days
+      dailyColl.createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }), // 30 days auto-cleanup
       monthlyColl.createIndex({ monthKey: 1 }),
-      monthlyColl.createIndex({ createdAt: 1 }, { expireAfterSeconds: 15552000 }), // 180 days
+      monthlyColl.createIndex({ createdAt: 1 }, { expireAfterSeconds: 15552000 }), // 180 days auto-cleanup
     ]);
   } catch (err) {
     console.warn('[Tracker] Error ensuring MongoDB indexes:', err.message);
@@ -83,13 +86,14 @@ export function getISTDateParts(d = new Date()) {
 }
 
 /**
- * Records an active heartbeat / visit and returns real-time metrics
+ * Records an active heartbeat / arrival and updates live numeric stats in MongoDB
  */
 export async function recordHeartbeat({ sessionId, visitorId }) {
   const now = new Date();
   const nowMs = now.getTime();
   const { dateKey, monthKey, istTime, resetCountdown } = getISTDateParts(now);
-  const cutoff = new Date(nowMs - 35000); // 35-second sliding window for active users
+  // Active window: 15 seconds (clients ping every 3-4s)
+  const cutoff = new Date(nowMs - 15000);
   const effectiveVisitorId = visitorId || sessionId || `vis_${nowMs}`;
   const effectiveSessionId = sessionId || `ses_${nowMs}_${Math.random().toString(36).substring(2, 7)}`;
 
@@ -100,35 +104,34 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
     if (db) {
       ensureIndexes(db);
 
-      const sessionsColl = db.collection('gmd_active_sessions');
-      const dailyColl = db.collection('gmd_daily_visitors');
-      const monthlyColl = db.collection('gmd_monthly_visitors');
+      const sessionsColl = db.collection('tracker_sessions');
+      const dailyColl = db.collection('tracker_daily_visitors');
+      const monthlyColl = db.collection('tracker_monthly_visitors');
+      const metricsColl = db.collection('tracker_metrics');
 
-      // Execute updates and count queries concurrently
-      const [_, __, ___, onlineCountRaw, dailyCountRaw, monthlyCountRaw] = await Promise.all([
-        // 1. Update active session timestamp
+      // 1. Update session timestamp & unique visitor records in parallel
+      await Promise.all([
         sessionsColl.updateOne(
           { _id: effectiveSessionId },
           { $set: { sessionId: effectiveSessionId, lastSeen: now } },
           { upsert: true }
         ),
-        // 2. Insert daily unique visitor if not present
         dailyColl.updateOne(
           { _id: `${dateKey}:${effectiveVisitorId}` },
           { $setOnInsert: { dateKey, visitorId: effectiveVisitorId, createdAt: now } },
           { upsert: true }
         ),
-        // 3. Insert monthly unique visitor if not present
         monthlyColl.updateOne(
           { _id: `${monthKey}:${effectiveVisitorId}` },
           { $setOnInsert: { monthKey, visitorId: effectiveVisitorId, createdAt: now } },
           { upsert: true }
         ),
-        // 4. Count online sessions active within 35s
+      ]);
+
+      // 2. Count live numbers
+      const [onlineCountRaw, dailyCountRaw, monthlyCountRaw] = await Promise.all([
         sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } }),
-        // 5. Count daily visitors today
         dailyColl.countDocuments({ dateKey }),
-        // 6. Count monthly visitors this month
         monthlyColl.countDocuments({ monthKey }),
       ]);
 
@@ -136,7 +139,25 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
       const dailyCount = Math.max(onlineCount, dailyCountRaw);
       const monthlyCount = Math.max(dailyCount, monthlyCountRaw);
 
-      // Background cleanup of stale sessions
+      // 3. PERSIST THE EXACT NUMBERS IN MONGODB IN REAL TIME
+      // Stored in `tracker_metrics` collection -> `_id: 'live_summary'`
+      await metricsColl.updateOne(
+        { _id: 'live_summary' },
+        {
+          $set: {
+            onlineRightNow: onlineCount,
+            last24Hours: dailyCount,
+            last1Month: monthlyCount,
+            istDate: dateKey,
+            istMonth: monthKey,
+            lastUpdated: now,
+            lastUpdatedIST: istTime,
+          },
+        },
+        { upsert: true }
+      );
+
+      // Background cleanup of dead sessions
       sessionsColl.deleteMany({ lastSeen: { $lt: cutoff } }).catch(() => {});
 
       return {
@@ -158,8 +179,8 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
     console.error('[Tracker MongoDB Heartbeat Error]:', err.message);
   }
 
-  // Fallback: In-memory store (when MONGODB_URI is not yet provided or failing)
-  const cutoffMs = nowMs - 35000;
+  // Fallback: In-memory store (when MONGODB_URI is connecting or missing)
+  const cutoffMs = nowMs - 15000;
   if (effectiveSessionId) {
     memorySessions.set(effectiveSessionId, nowMs);
   }
@@ -202,46 +223,85 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
 }
 
 /**
- * Removes an active session immediately on tab close / beacon
+ * Removes an active session immediately on tab close / leave and decrements onlineRightNow in MongoDB
  */
 export async function recordLeave({ sessionId }) {
   if (!sessionId) return { ok: true, onlineCount: 0 };
 
-  const nowMs = Date.now();
-  const cutoff = new Date(nowMs - 35000);
+  const now = new Date();
+  const nowMs = now.getTime();
+  const cutoff = new Date(nowMs - 15000);
+  const { dateKey, monthKey, istTime } = getISTDateParts(now);
 
   try {
     const db = await getDatabase();
     if (db) {
-      const sessionsColl = db.collection('gmd_active_sessions');
+      const sessionsColl = db.collection('tracker_sessions');
+      const metricsColl = db.collection('tracker_metrics');
+
+      // 1. Immediately delete session document
       await sessionsColl.deleteOne({ _id: sessionId });
-      const remaining = await sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } });
-      return { ok: true, onlineCount: Math.max(0, remaining) };
+
+      // 2. Count remaining online users right now
+      const remainingOnline = await sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } });
+
+      // 3. IMMEDIATELY DECREMENT onlineRightNow IN MONGODB live_summary
+      await metricsColl.updateOne(
+        { _id: 'live_summary' },
+        {
+          $set: {
+            onlineRightNow: remainingOnline,
+            lastUpdated: now,
+            lastUpdatedIST: istTime,
+          },
+        },
+        { upsert: true }
+      );
+
+      return { ok: true, onlineCount: remainingOnline, storage: 'mongodb' };
     }
   } catch (err) {
     console.warn('[Tracker MongoDB Leave Error]:', err.message);
   }
 
   memorySessions.delete(sessionId);
-  return { ok: true, onlineCount: Math.max(0, memorySessions.size) };
+  return { ok: true, onlineCount: Math.max(0, memorySessions.size), storage: 'memory' };
 }
 
 /**
- * Retrieves snapshot metrics without registering a new visit
+ * Retrieves latest snapshot metrics directly from MongoDB
  */
 export async function getStatsSnapshot() {
   const now = new Date();
   const nowMs = now.getTime();
   const { dateKey, monthKey, istTime, resetCountdown } = getISTDateParts(now);
-  const cutoff = new Date(nowMs - 35000);
+  const cutoff = new Date(nowMs - 15000);
 
   try {
     const db = await getDatabase();
     if (db) {
-      const sessionsColl = db.collection('gmd_active_sessions');
-      const dailyColl = db.collection('gmd_daily_visitors');
-      const monthlyColl = db.collection('gmd_monthly_visitors');
+      const metricsColl = db.collection('tracker_metrics');
+      const sessionsColl = db.collection('tracker_sessions');
+      const dailyColl = db.collection('tracker_daily_visitors');
+      const monthlyColl = db.collection('tracker_monthly_visitors');
 
+      // Quick read from live_summary if fresh within 3 seconds
+      const summary = await metricsColl.findOne({ _id: 'live_summary' });
+      if (summary && summary.lastUpdated && (nowMs - new Date(summary.lastUpdated).getTime() < 3000)) {
+        return {
+          onlineCount: summary.onlineRightNow ?? 0,
+          dailyCount: summary.last24Hours ?? 0,
+          monthlyCount: summary.last1Month ?? 0,
+          istDate: dateKey,
+          istMonth: monthKey,
+          istTime,
+          resetCountdown,
+          serverTimestamp: nowMs,
+          storage: 'mongodb',
+        };
+      }
+
+      // Otherwise re-calculate live
       const [onlineCountRaw, dailyCountRaw, monthlyCountRaw] = await Promise.all([
         sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } }),
         dailyColl.countDocuments({ dateKey }),
@@ -251,6 +311,23 @@ export async function getStatsSnapshot() {
       const onlineCount = Math.max(0, onlineCountRaw);
       const dailyCount = Math.max(onlineCount, dailyCountRaw);
       const monthlyCount = Math.max(dailyCount, monthlyCountRaw);
+
+      // Update summary doc in MongoDB
+      await metricsColl.updateOne(
+        { _id: 'live_summary' },
+        {
+          $set: {
+            onlineRightNow: onlineCount,
+            last24Hours: dailyCount,
+            last1Month: monthlyCount,
+            istDate: dateKey,
+            istMonth: monthKey,
+            lastUpdated: now,
+            lastUpdatedIST: istTime,
+          },
+        },
+        { upsert: true }
+      );
 
       return {
         onlineCount,
@@ -268,7 +345,7 @@ export async function getStatsSnapshot() {
     console.warn('[Tracker MongoDB Snapshot Error]:', err.message);
   }
 
-  const cutoffMs = nowMs - 35000;
+  const cutoffMs = nowMs - 15000;
   for (const [sid, ts] of memorySessions.entries()) {
     if (ts < cutoffMs) {
       memorySessions.delete(sid);

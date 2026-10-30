@@ -158,11 +158,11 @@ export function subscribeToVisitorStats(onStatsUpdate) {
   // Immediate registration on mount
   sendHeartbeat();
 
-  // 4. Adaptive Heartbeat loop (every 10s active, 25s background)
+  // 4. Fast Real-time Heartbeat loop (every 3.5s active, 12s background)
   const scheduleNextHeartbeat = () => {
     if (isUnsubscribed) return;
     clearTimeout(heartbeatTimer);
-    const delay = document.visibilityState === 'hidden' ? 25000 : 10000;
+    const delay = document.visibilityState === 'hidden' ? 12000 : 3500;
     heartbeatTimer = setTimeout(async () => {
       await sendHeartbeat();
       scheduleNextHeartbeat();
@@ -215,23 +215,22 @@ export function subscribeToVisitorStats(onStatsUpdate) {
           eventSource.close();
           eventSource = null;
         }
-        // Don't hammer reconnect loop; heartbeat maintains fresh state seamlessly
         if (!isUnsubscribed) {
           clearTimeout(reconnectTimeout);
-          reconnectTimeout = setTimeout(connectSSE, 15000);
+          reconnectTimeout = setTimeout(connectSSE, 10000);
         }
       };
     } catch {
       if (!isUnsubscribed) {
         clearTimeout(reconnectTimeout);
-        reconnectTimeout = setTimeout(connectSSE, 20000);
+        reconnectTimeout = setTimeout(connectSSE, 15000);
       }
     }
   }
 
   connectSSE();
 
-  // 6. Handle tab unload / close immediately
+  // 6. Instant leave detection: Decrements live count immediately in MongoDB and UI
   const handleLeave = () => {
     try {
       if (broadcastChannel) {
@@ -246,12 +245,14 @@ export function subscribeToVisitorStats(onStatsUpdate) {
         eventSource = null;
       }
 
-      const payload = JSON.stringify({ visitorId, sessionId });
+      const payload = JSON.stringify({ action: 'leave', visitorId, sessionId });
       if (navigator.sendBeacon) {
         const blob = new Blob([payload], { type: 'application/json' });
+        navigator.sendBeacon('/api/stats', blob);
         navigator.sendBeacon('/api/stats/leave', blob);
-      } else if (window.fetch) {
-        fetch('/api/stats/leave', {
+      }
+      if (window.fetch) {
+        fetch('/api/stats', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: payload,

@@ -23,14 +23,15 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'POST') {
       const body = parseBody(req);
-      if (body.action === 'leave') {
-        const result = await recordLeave({ sessionId: body.sessionId });
+      if (body.action === 'leave' || req.url?.includes('/leave')) {
+        const sessionId = body.sessionId || req.query?.sessionId;
+        const result = await recordLeave({ sessionId });
         return res.status(200).json(result);
       }
 
       const stats = await recordHeartbeat({
-        sessionId: body.sessionId,
-        visitorId: body.visitorId,
+        sessionId: body.sessionId || req.query?.sessionId,
+        visitorId: body.visitorId || req.query?.visitorId,
       });
       return res.status(200).json(stats);
     }
