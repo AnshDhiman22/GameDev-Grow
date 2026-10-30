@@ -20,16 +20,18 @@ export default function VisitorStatsBadge({ className = '' }) {
   const containerRef = useRef(null);
   const location = useLocation();
 
-  // Background tracking runs on all routes to keep data accurate
+  // Instant real-time listener for entries and exits
   useEffect(() => {
-    const unsubscribe = subscribeToVisitorStats((newStats) => {
-      if (newStats) {
+    const unsubscribe = subscribeToVisitorStats((data) => {
+      if (typeof data === 'function') {
+        setStats(data);
+      } else if (data) {
         setStats((prev) => ({
           ...prev,
-          ...newStats,
-          onlineCount: Math.max(1, newStats.onlineCount ?? 1),
-          dailyCount: Math.max(1, newStats.dailyCount ?? 1),
-          monthlyCount: Math.max(1, newStats.monthlyCount ?? 1),
+          ...data,
+          onlineCount: typeof data.onlineCount === 'number' ? data.onlineCount : prev.onlineCount,
+          dailyCount: typeof data.dailyCount === 'number' ? data.dailyCount : prev.dailyCount,
+          monthlyCount: typeof data.monthlyCount === 'number' ? data.monthlyCount : prev.monthlyCount,
         }));
       }
     });
@@ -80,6 +82,10 @@ export default function VisitorStatsBadge({ className = '' }) {
     return null;
   }
 
+  const onlineDisplay = stats.onlineCount ?? 1;
+  const dailyDisplay = stats.dailyCount ?? 1;
+  const monthlyDisplay = stats.monthlyCount ?? 1;
+
   return (
     <div ref={containerRef} className="relative inline-block">
       {/* Home Badge: Shows ONLY Online and 24 Hours */}
@@ -100,7 +106,7 @@ export default function VisitorStatsBadge({ className = '' }) {
             <span className="relative inline-flex rounded-full h-2 w-2 bg-[#B7FF3C]" />
           </span>
           <span className="font-extrabold text-[#B7FF3C] drop-shadow-[0_0_6px_rgba(183,255,60,0.5)]">
-            {stats.onlineCount}
+            {onlineDisplay}
           </span>
           <span className="text-[#A1A8B5] text-[9.5px] uppercase font-semibold">
             Online
@@ -115,7 +121,7 @@ export default function VisitorStatsBadge({ className = '' }) {
             24h:
           </span>
           <span className="font-bold text-white">
-            {stats.dailyCount}
+            {dailyDisplay}
           </span>
         </div>
 
@@ -156,7 +162,7 @@ export default function VisitorStatsBadge({ className = '' }) {
                 </div>
               </div>
               <div className="text-2xl font-heading font-extrabold text-[#B7FF3C] drop-shadow-[0_0_8px_rgba(183,255,60,0.4)]">
-                {stats.onlineCount}
+                {onlineDisplay}
               </div>
             </div>
 
@@ -171,7 +177,7 @@ export default function VisitorStatsBadge({ className = '' }) {
                 </div>
               </div>
               <div className="text-2xl font-heading font-extrabold text-white">
-                {stats.dailyCount}
+                {dailyDisplay}
               </div>
             </div>
 
@@ -186,7 +192,7 @@ export default function VisitorStatsBadge({ className = '' }) {
                 </div>
               </div>
               <div className="text-2xl font-heading font-extrabold text-[#38BDF8] drop-shadow-[0_0_8px_rgba(56,189,248,0.3)]">
-                {stats.monthlyCount}
+                {monthlyDisplay}
               </div>
             </div>
           </div>

@@ -1,65 +1,34 @@
 /**
- * Real-time Visitor Tracker Service for GameDev Grow
+ * Instant Real-time Visitor Tracker Service for GameDev Grow
  * Synchronized with Indian Standard Time (IST - Asia/Kolkata)
  */
 
 const VISITOR_ID_KEY = 'gmd_grow_visitor_id';
-const SESSION_ID_KEY = 'gmd_grow_session_id';
 const LOCAL_STORE_KEY = 'gmd_grow_local_stats';
 
-// Get or generate persistent unique visitor ID
+// Unique visitor ID (persisted across sessions)
 export function getVisitorId() {
   if (typeof window === 'undefined') return 'vis_server';
   let id = localStorage.getItem(VISITOR_ID_KEY);
   if (!id) {
-    id = 'vis_' + Math.random().toString(36).substring(2, 8) + Date.now().toString(36).substring(4);
-    localStorage.setItem(VISITOR_ID_KEY, id);
+    id = 'vis_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).substring(4);
+    try {
+      localStorage.setItem(VISITOR_ID_KEY, id);
+    } catch {
+      // Ignore
+    }
   }
   return id;
 }
 
-// Get or generate per-tab session ID
+// Unique session ID strictly PER TAB (changes for every open tab/window)
+let currentTabSessionId = null;
 export function getSessionId() {
   if (typeof window === 'undefined') return 'ses_server';
-  let id = sessionStorage.getItem(SESSION_ID_KEY);
-  if (!id) {
-    id = 'ses_' + Math.random().toString(36).substring(2, 9);
-    sessionStorage.setItem(SESSION_ID_KEY, id);
+  if (!currentTabSessionId) {
+    currentTabSessionId = 'ses_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36).substring(4);
   }
-  return id;
-}
-
-// Compute Indian Standard Time (IST) Date & Month keys
-export function getISTDateParts(d = new Date()) {
-  try {
-    const formatter = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Kolkata',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-    const dateKey = formatter.format(d);
-    const monthKey = dateKey.substring(0, 7);
-    return { dateKey, monthKey };
-  } catch {
-    const iso = d.toISOString().split('T')[0];
-    return { dateKey: iso, monthKey: iso.substring(0, 7) };
-  }
-}
-
-// Format IST timestamp
-export function getISTFormattedTime(d = new Date()) {
-  try {
-    return new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true,
-    }).format(d) + ' IST';
-  } catch {
-    return d.toLocaleTimeString() + ' IST';
-  }
+  return currentTabSessionId;
 }
 
 // Live Countdown until 00:00:00 IST Midnight
@@ -84,31 +53,8 @@ export function getISTCountdown() {
   };
 }
 
-// Detect client device/OS & browser
-export function detectClientDevice() {
-  if (typeof navigator === 'undefined') return 'Web Browser';
-  const ua = navigator.userAgent;
-
-  let os = 'Unknown OS';
-  if (/windows/i.test(ua)) os = 'Windows';
-  else if (/macintosh|mac os x/i.test(ua)) os = 'macOS';
-  else if (/android/i.test(ua)) os = 'Android';
-  else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
-  else if (/linux/i.test(ua)) os = 'Linux';
-
-  let browser = 'Browser';
-  if (/edg/i.test(ua)) browser = 'Edge';
-  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
-  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
-  else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = 'Safari';
-  else if (/opr\//i.test(ua)) browser = 'Opera';
-
-  return `${os} • ${browser}`;
-}
-
 /**
- * Main subscription function that establishes real-time Server-Sent Events (SSE)
- * and synchronizes across tabs using BroadcastChannel.
+ * Real-time SSE subscriber with instantaneous connect & disconnect broadcasts
  */
 export function subscribeToVisitorStats(onStatsUpdate) {
   if (typeof window === 'undefined') return () => {};
@@ -120,31 +66,39 @@ export function subscribeToVisitorStats(onStatsUpdate) {
   let isUnsubscribed = false;
   let reconnectTimeout = null;
 
-  // Initialize BroadcastChannel for instant multi-tab sync
+  // 1. Cross-tab instant communication
   if ('BroadcastChannel' in window) {
     try {
       broadcastChannel = new BroadcastChannel('gamedev_grow_visitor_channel');
       broadcastChannel.onmessage = (event) => {
-        if (event.data && event.data.type === 'STATS_UPDATE' && !isUnsubscribed) {
-          onStatsUpdate(event.data.payload);
+        if (!isUnsubscribed && event.data) {
+          if (event.data.type === 'STATS_UPDATE') {
+            onStatsUpdate(event.data.payload);
+          } else if (event.data.type === 'TAB_LEAVING') {
+            // Immediately drop local count by 1 if another tab closed
+            onStatsUpdate((prev) => ({
+              ...prev,
+              onlineCount: Math.max(0, (prev?.onlineCount || 1) - 1),
+            }));
+          }
         }
       };
-    } catch (err) {
-      console.warn('[Tracker] BroadcastChannel initialization failed:', err);
+    } catch {
+      // Ignore BroadcastChannel error
     }
   }
 
-  // Fallback initial state from localStorage if available
+  // 2. Initial state from local storage cache
   try {
     const cached = localStorage.getItem(LOCAL_STORE_KEY);
     if (cached) {
       onStatsUpdate(JSON.parse(cached));
     }
   } catch {
-    // Ignore cache parse error
+    // Ignore cache error
   }
 
-  // Connect to Real-time SSE stream
+  // 3. Connect to Server-Sent Events (SSE)
   function connectSSE() {
     if (isUnsubscribed) return;
 
@@ -158,17 +112,15 @@ export function subscribeToVisitorStats(onStatsUpdate) {
         try {
           const stats = JSON.parse(event.data);
           if (stats) {
-            // Save cache
             try {
               localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(stats));
             } catch {
-              // Ignore localStorage quota
+              // Ignore
             }
 
-            // Trigger caller callback
             onStatsUpdate(stats);
 
-            // Broadcast to other open tabs
+            // Notify other open tabs immediately
             if (broadcastChannel) {
               broadcastChannel.postMessage({
                 type: 'STATS_UPDATE',
@@ -176,8 +128,8 @@ export function subscribeToVisitorStats(onStatsUpdate) {
               });
             }
           }
-        } catch (err) {
-          console.error('[Tracker] Error parsing SSE payload:', err);
+        } catch {
+          // Ignore
         }
       };
 
@@ -186,41 +138,66 @@ export function subscribeToVisitorStats(onStatsUpdate) {
           eventSource.close();
           eventSource = null;
         }
-        // Try reconnecting in 5s
         if (!isUnsubscribed) {
           clearTimeout(reconnectTimeout);
-          reconnectTimeout = setTimeout(connectSSE, 5000);
+          reconnectTimeout = setTimeout(connectSSE, 2000);
         }
       };
-    } catch (err) {
-      console.warn('[Tracker] Could not open EventSource connection:', err);
+    } catch {
       if (!isUnsubscribed) {
         clearTimeout(reconnectTimeout);
-        reconnectTimeout = setTimeout(connectSSE, 7000);
+        reconnectTimeout = setTimeout(connectSSE, 3000);
       }
     }
   }
 
   connectSSE();
 
-  // Send leave beacon when page unloads
-  const handleUnload = () => {
+  // 4. Instant Leave detection on tab close / unload / navigation
+  const handleLeave = () => {
     try {
+      // Immediately notify sister tabs
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({
+          type: 'TAB_LEAVING',
+          sessionId,
+        });
+      }
+
+      // Explicitly close EventSource socket
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+
+      // Send beacon & fetch keepalive to guarantee server handles disconnection immediately
       const payload = JSON.stringify({ visitorId, sessionId });
       if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/stats/leave', payload);
+        const blob = new Blob([payload], { type: 'application/json' });
+        navigator.sendBeacon('/api/stats/leave', blob);
+      }
+      if (window.fetch) {
+        fetch('/api/stats/leave', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+          keepalive: true,
+        }).catch(() => {});
       }
     } catch {
       // Ignore unload error
     }
   };
-  window.addEventListener('beforeunload', handleUnload);
 
-  // Return unsubscribe cleanup handler
+  window.addEventListener('pagehide', handleLeave);
+  window.addEventListener('beforeunload', handleLeave);
+
+  // Return unsubscribe cleanup
   return () => {
     isUnsubscribed = true;
     clearTimeout(reconnectTimeout);
-    window.removeEventListener('beforeunload', handleUnload);
+    window.removeEventListener('pagehide', handleLeave);
+    window.removeEventListener('beforeunload', handleLeave);
     if (eventSource) {
       eventSource.close();
       eventSource = null;
@@ -232,7 +209,7 @@ export function subscribeToVisitorStats(onStatsUpdate) {
   };
 }
 
-// Notify backend when route changes
+// Track route navigation changes
 export function trackPageView(page) {
   if (typeof window === 'undefined') return;
   const visitorId = getVisitorId();
