@@ -197,6 +197,40 @@ export function viteRealtimeTrackerPlugin() {
           return;
         }
 
+        // 1b. POST /api/stats (Heartbeat & sync)
+        if (pathname === '/api/stats' && req.method === 'POST') {
+          let body = '';
+          req.on('data', chunk => {
+            body += chunk;
+          });
+          req.on('end', () => {
+            try {
+              const data = JSON.parse(body || '{}');
+              if (data.action === 'leave') {
+                const sid = data.sessionId;
+                if (sid && activeSessions.has(sid)) {
+                  activeSessions.delete(sid);
+                  broadcastStats();
+                }
+                res.setHeader('Content-Type', 'application/json');
+                return res.end(JSON.stringify({ ok: true, onlineCount: activeSessions.size }));
+              }
+              if (data.sessionId) {
+                recordVisitorActivity(data.sessionId);
+              }
+              if (data.visitorId) {
+                recordVisitorActivity(data.visitorId);
+              }
+              res.setHeader('Content-Type', 'application/json');
+              res.end(JSON.stringify(getStatsPayload()));
+            } catch {
+              res.statusCode = 400;
+              res.end(JSON.stringify({ ok: false }));
+            }
+          });
+          return;
+        }
+
         // 2. GET /api/stats/stream (Server-Sent Events)
         if (pathname === '/api/stats/stream' && req.method === 'GET') {
           const visitorId = url.searchParams.get('visitorId');

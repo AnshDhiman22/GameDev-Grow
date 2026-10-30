@@ -1,6 +1,10 @@
 /**
  * Instant Real-time Visitor Tracker Service for GameDev Grow
  * Synchronized with Indian Standard Time (IST - Asia/Kolkata)
+ * 
+ * Works seamlessly in both:
+ *  - Local development (Vite dev server)
+ *  - Production (Vercel Serverless Functions + Vercel KV / Upstash Redis)
  */
 
 const VISITOR_ID_KEY = 'gmd_grow_visitor_id';
@@ -54,7 +58,9 @@ export function getISTCountdown() {
 }
 
 /**
- * Real-time SSE subscriber with instantaneous connect & disconnect broadcasts
+ * Real-time visitor subscriber:
+ * Combines immediate cache, cross-tab BroadcastChannel, adaptive heartbeat polling,
+ * and SSE streaming for zero-lag live statistics on Vercel and locally.
  */
 export function subscribeToVisitorStats(onStatsUpdate) {
   if (typeof window === 'undefined') return () => {};
@@ -65,6 +71,7 @@ export function subscribeToVisitorStats(onStatsUpdate) {
   let broadcastChannel = null;
   let isUnsubscribed = false;
   let reconnectTimeout = null;
+  let heartbeatTimer = null;
 
   // 1. Cross-tab instant communication
   if ('BroadcastChannel' in window) {
@@ -75,20 +82,19 @@ export function subscribeToVisitorStats(onStatsUpdate) {
           if (event.data.type === 'STATS_UPDATE') {
             onStatsUpdate(event.data.payload);
           } else if (event.data.type === 'TAB_LEAVING') {
-            // Immediately drop local count by 1 if another tab closed
             onStatsUpdate((prev) => ({
               ...prev,
-              onlineCount: Math.max(0, (prev?.onlineCount || 1) - 1),
+              onlineCount: Math.max(1, (prev?.onlineCount || 1) - 1),
             }));
           }
         }
       };
     } catch {
-      // Ignore BroadcastChannel error
+      // Ignore
     }
   }
 
-  // 2. Initial state from local storage cache
+  // 2. Initial state from local storage cache for instant render
   try {
     const cached = localStorage.getItem(LOCAL_STORE_KEY);
     if (cached) {
@@ -98,7 +104,67 @@ export function subscribeToVisitorStats(onStatsUpdate) {
     // Ignore cache error
   }
 
-  // 3. Connect to Server-Sent Events (SSE)
+  // 3. Heartbeat caller: works uniformly on Vercel Serverless and local dev
+  const sendHeartbeat = async () => {
+    if (isUnsubscribed) return;
+    try {
+      const res = await fetch('/api/stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'heartbeat',
+          visitorId,
+          sessionId,
+          page: window.location.pathname || '/',
+        }),
+      });
+
+      if (res.ok) {
+        const stats = await res.json();
+        if (stats && typeof stats === 'object') {
+          try {
+            localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(stats));
+          } catch {}
+
+          onStatsUpdate(stats);
+
+          if (broadcastChannel) {
+            broadcastChannel.postMessage({
+              type: 'STATS_UPDATE',
+              payload: stats,
+            });
+          }
+        }
+      }
+    } catch {
+      // Ignore network drop
+    }
+  };
+
+  // Immediate registration on mount
+  sendHeartbeat();
+
+  // 4. Adaptive Heartbeat loop (every 10s active, 25s background)
+  const scheduleNextHeartbeat = () => {
+    if (isUnsubscribed) return;
+    clearTimeout(heartbeatTimer);
+    const delay = document.visibilityState === 'hidden' ? 25000 : 10000;
+    heartbeatTimer = setTimeout(async () => {
+      await sendHeartbeat();
+      scheduleNextHeartbeat();
+    }, delay);
+  };
+  scheduleNextHeartbeat();
+
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      sendHeartbeat();
+      scheduleNextHeartbeat();
+    }
+  };
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+
+  // 5. Connect to SSE stream (instant broadcasts in dev and streaming-capable envs)
   function connectSSE() {
     if (isUnsubscribed) return;
 
@@ -114,13 +180,10 @@ export function subscribeToVisitorStats(onStatsUpdate) {
           if (stats) {
             try {
               localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(stats));
-            } catch {
-              // Ignore
-            }
+            } catch {}
 
             onStatsUpdate(stats);
 
-            // Notify other open tabs immediately
             if (broadcastChannel) {
               broadcastChannel.postMessage({
                 type: 'STATS_UPDATE',
@@ -138,25 +201,25 @@ export function subscribeToVisitorStats(onStatsUpdate) {
           eventSource.close();
           eventSource = null;
         }
+        // Don't hammer reconnect loop; heartbeat maintains fresh state seamlessly
         if (!isUnsubscribed) {
           clearTimeout(reconnectTimeout);
-          reconnectTimeout = setTimeout(connectSSE, 2000);
+          reconnectTimeout = setTimeout(connectSSE, 15000);
         }
       };
     } catch {
       if (!isUnsubscribed) {
         clearTimeout(reconnectTimeout);
-        reconnectTimeout = setTimeout(connectSSE, 3000);
+        reconnectTimeout = setTimeout(connectSSE, 20000);
       }
     }
   }
 
   connectSSE();
 
-  // 4. Instant Leave detection on tab close / unload / navigation
+  // 6. Handle tab unload / close immediately
   const handleLeave = () => {
     try {
-      // Immediately notify sister tabs
       if (broadcastChannel) {
         broadcastChannel.postMessage({
           type: 'TAB_LEAVING',
@@ -164,19 +227,16 @@ export function subscribeToVisitorStats(onStatsUpdate) {
         });
       }
 
-      // Explicitly close EventSource socket
       if (eventSource) {
         eventSource.close();
         eventSource = null;
       }
 
-      // Send beacon & fetch keepalive to guarantee server handles disconnection immediately
       const payload = JSON.stringify({ visitorId, sessionId });
       if (navigator.sendBeacon) {
         const blob = new Blob([payload], { type: 'application/json' });
         navigator.sendBeacon('/api/stats/leave', blob);
-      }
-      if (window.fetch) {
+      } else if (window.fetch) {
         fetch('/api/stats/leave', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -185,7 +245,7 @@ export function subscribeToVisitorStats(onStatsUpdate) {
         }).catch(() => {});
       }
     } catch {
-      // Ignore unload error
+      // Ignore
     }
   };
 
@@ -196,8 +256,11 @@ export function subscribeToVisitorStats(onStatsUpdate) {
   return () => {
     isUnsubscribed = true;
     clearTimeout(reconnectTimeout);
+    clearTimeout(heartbeatTimer);
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
     window.removeEventListener('pagehide', handleLeave);
     window.removeEventListener('beforeunload', handleLeave);
+
     if (eventSource) {
       eventSource.close();
       eventSource = null;
@@ -216,10 +279,10 @@ export function trackPageView(page) {
   const sessionId = getSessionId();
 
   try {
-    fetch('/api/stats/track', {
+    fetch('/api/stats', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visitorId, sessionId, page }),
+      body: JSON.stringify({ action: 'track', visitorId, sessionId, page }),
       keepalive: true,
     }).catch(() => {});
   } catch {

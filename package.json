@@ -1,6 +1,7 @@
 {
   "name": "gamedev-grow",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "GameDev Grow - Game Development & 3D Art Studio Website (Static Vite + React)",
   "workspaces": [
