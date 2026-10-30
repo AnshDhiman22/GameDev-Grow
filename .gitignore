@@ -8,6 +8,8 @@ dist
 client/dist
 build
 .vercel
+.visitor-data
+client/.visitor-data
 
 # Environment files
 .env

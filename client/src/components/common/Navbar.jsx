@@ -4,6 +4,7 @@ import { Menu, X, ArrowUpRight, Sparkles, ExternalLink } from 'lucide-react';
 import Logo from './Logo';
 import Button from './Button';
 import ThemeToggle from './ThemeToggle';
+import VisitorStatsBadge from './VisitorStatsBadge';
 import { siteConfig } from '../../data/siteConfig';
 
 // Official Discord SVG Logo
@@ -47,9 +48,10 @@ export default function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
-            {/* Logo */}
-            <div className="shrink-0">
+            {/* Logo & Real-time Live Visitor Metrics */}
+            <div className="shrink-0 flex flex-col items-start gap-1">
               <Logo size="md" />
+              <VisitorStatsBadge />
             </div>
 
             {/* Desktop Navigation Links */}
