@@ -2,15 +2,39 @@
  * Central Real-Time Tracker Engine for Vercel Serverless
  * Synchronized with Indian Standard Time (IST - Asia/Kolkata)
  *
- * Supports:
- *  1. Upstash Redis / Vercel KV (via REST API - zero dependencies)
- *  2. In-Memory fallback (if Redis env vars are not configured yet)
+ * Primary Database: MongoDB Atlas
+ * Fallback: In-Memory (if MONGODB_URI is not set yet)
  */
+
+import { getDatabase } from './mongodb.js';
 
 // In-memory fallback structures
 const memorySessions = new Map(); // sessionId -> timestamp
 const memoryDaily = new Map();    // dateKey -> Set of ids
 const memoryMonthly = new Map();  // monthKey -> Set of ids
+
+let indexesInitialized = false;
+
+async function ensureIndexes(db) {
+  if (indexesInitialized || !db) return;
+  indexesInitialized = true;
+  try {
+    const sessionsColl = db.collection('gmd_active_sessions');
+    const dailyColl = db.collection('gmd_daily_visitors');
+    const monthlyColl = db.collection('gmd_monthly_visitors');
+
+    await Promise.allSettled([
+      sessionsColl.createIndex({ lastSeen: 1 }, { expireAfterSeconds: 60 }),
+      sessionsColl.createIndex({ sessionId: 1 }),
+      dailyColl.createIndex({ dateKey: 1 }),
+      dailyColl.createIndex({ createdAt: 1 }, { expireAfterSeconds: 2592000 }), // 30 days
+      monthlyColl.createIndex({ monthKey: 1 }),
+      monthlyColl.createIndex({ createdAt: 1 }, { expireAfterSeconds: 15552000 }), // 180 days
+    ]);
+  } catch (err) {
+    console.warn('[Tracker] Error ensuring MongoDB indexes:', err.message);
+  }
+}
 
 /**
  * Calculates current IST Date, Month, Time, and Countdown until midnight IST
@@ -59,85 +83,59 @@ export function getISTDateParts(d = new Date()) {
 }
 
 /**
- * Resolves Vercel KV or Upstash Redis configuration
- */
-function getRedisConfig() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token) {
-    return { url: url.replace(/\/$/, ''), token };
-  }
-  return null;
-}
-
-/**
- * Executes a pipeline of commands against the Upstash Redis REST API
- */
-async function execRedisPipeline(commands) {
-  const config = getRedisConfig();
-  if (!config) return null;
-
-  try {
-    const res = await fetch(`${config.url}/pipeline`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${config.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(commands),
-    });
-
-    if (!res.ok) {
-      console.warn('[Tracker] Redis pipeline returned status:', res.status);
-      return null;
-    }
-
-    const data = await res.json();
-    return Array.isArray(data) ? data : null;
-  } catch (err) {
-    console.warn('[Tracker] Redis pipeline error:', err.message);
-    return null;
-  }
-}
-
-/**
  * Records an active heartbeat / visit and returns real-time metrics
  */
 export async function recordHeartbeat({ sessionId, visitorId }) {
-  const now = Date.now();
-  const { dateKey, monthKey, istTime, resetCountdown } = getISTDateParts(new Date(now));
-  const cutoff = now - 35000; // Active within the last 35 seconds
-  const effectiveVisitorId = visitorId || sessionId;
-  const effectiveSessionId = sessionId || `ses_${now}_${Math.random().toString(36).substring(2, 7)}`;
+  const now = new Date();
+  const nowMs = now.getTime();
+  const { dateKey, monthKey, istTime, resetCountdown } = getISTDateParts(now);
+  const cutoff = new Date(nowMs - 35000); // 35-second sliding window for active users
+  const effectiveVisitorId = visitorId || sessionId || `vis_${nowMs}`;
+  const effectiveSessionId = sessionId || `ses_${nowMs}_${Math.random().toString(36).substring(2, 7)}`;
 
-  const redis = getRedisConfig();
-  if (redis) {
-    const commands = [
-      // 0: Add/update active session timestamp
-      ['ZADD', 'gmd:online_sessions', now, effectiveSessionId],
-      // 1: Clean up inactive sessions older than 35s
-      ['ZREMRANGEBYSCORE', 'gmd:online_sessions', 0, cutoff],
-      // 2: Get active online count
-      ['ZCARD', 'gmd:online_sessions'],
-      // 3: Record daily unique visitor
-      ['SADD', `gmd:daily:${dateKey}`, effectiveVisitorId],
-      // 4: Expire daily key after 48h
-      ['EXPIRE', `gmd:daily:${dateKey}`, 172800],
-      // 5: Get daily unique count
-      ['SCARD', `gmd:daily:${dateKey}`],
-      // 6: Record monthly unique visitor
-      ['SADD', `gmd:monthly:${monthKey}`, effectiveVisitorId],
-      // 7: Expire monthly key after 60d
-      ['EXPIRE', `gmd:monthly:${monthKey}`, 5184000],
-      // 8: Get monthly unique count
-      ['SCARD', `gmd:monthly:${monthKey}`],
-    ];
+  const db = await getDatabase();
+  if (db) {
+    try {
+      ensureIndexes(db);
 
-    const results = await execRedisPipeline(commands);
-    if (results && results.length >= 9) {
-      const onlineCount = Math.max(1, results[2]?.result ?? 1);
-      const dailyCount = Math.max(onlineCount, results[5]?.result ?? 1);
-      const monthlyCount = Math.max(dailyCount, results[8]?.result ?? 1);
+      const sessionsColl = db.collection('gmd_active_sessions');
+      const dailyColl = db.collection('gmd_daily_visitors');
+      const monthlyColl = db.collection('gmd_monthly_visitors');
+
+      // Execute updates and count queries concurrently
+      const [_, __, ___, onlineCountRaw, dailyCountRaw, monthlyCountRaw] = await Promise.all([
+        // 1. Update active session timestamp
+        sessionsColl.updateOne(
+          { _id: effectiveSessionId },
+          { $set: { sessionId: effectiveSessionId, lastSeen: now } },
+          { upsert: true }
+        ),
+        // 2. Insert daily unique visitor if not present
+        dailyColl.updateOne(
+          { _id: `${dateKey}:${effectiveVisitorId}` },
+          { $setOnInsert: { dateKey, visitorId: effectiveVisitorId, createdAt: now } },
+          { upsert: true }
+        ),
+        // 3. Insert monthly unique visitor if not present
+        monthlyColl.updateOne(
+          { _id: `${monthKey}:${effectiveVisitorId}` },
+          { $setOnInsert: { monthKey, visitorId: effectiveVisitorId, createdAt: now } },
+          { upsert: true }
+        ),
+        // 4. Count online sessions active within 35s
+        sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } }),
+        // 5. Count daily visitors today
+        dailyColl.countDocuments({ dateKey }),
+        // 6. Count monthly visitors this month
+        monthlyColl.countDocuments({ monthKey }),
+      ]);
+
+      const onlineCount = Math.max(1, onlineCountRaw);
+      const dailyCount = Math.max(onlineCount, dailyCountRaw);
+      const monthlyCount = Math.max(dailyCount, monthlyCountRaw);
+
+      // Background cleanup of stale sessions
+      sessionsColl.deleteMany({ lastSeen: { $lt: cutoff } }).catch(() => {});
 
       return {
         onlineCount,
@@ -147,18 +145,21 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
         istMonth: monthKey,
         istTime,
         resetCountdown,
-        serverTimestamp: now,
-        storage: 'redis',
+        serverTimestamp: nowMs,
+        storage: 'mongodb',
       };
+    } catch (err) {
+      console.warn('[Tracker MongoDB Heartbeat Error]:', err.message);
     }
   }
 
-  // Fallback: In-memory store (when KV is not yet connected)
+  // Fallback: In-memory store (when MONGODB_URI is not yet provided)
+  const cutoffMs = nowMs - 35000;
   if (effectiveSessionId) {
-    memorySessions.set(effectiveSessionId, now);
+    memorySessions.set(effectiveSessionId, nowMs);
   }
   for (const [sid, ts] of memorySessions.entries()) {
-    if (ts < cutoff) {
+    if (ts < cutoffMs) {
       memorySessions.delete(sid);
     }
   }
@@ -189,7 +190,7 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
     istMonth: monthKey,
     istTime,
     resetCountdown,
-    serverTimestamp: now,
+    serverTimestamp: nowMs,
     storage: 'memory',
   };
 }
@@ -200,19 +201,19 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
 export async function recordLeave({ sessionId }) {
   if (!sessionId) return { ok: true, onlineCount: 0 };
 
-  const now = Date.now();
-  const cutoff = now - 35000;
-  const redis = getRedisConfig();
+  const nowMs = Date.now();
+  const cutoff = new Date(nowMs - 35000);
+  const db = await getDatabase();
 
-  if (redis) {
-    const commands = [
-      ['ZREM', 'gmd:online_sessions', sessionId],
-      ['ZREMRANGEBYSCORE', 'gmd:online_sessions', 0, cutoff],
-      ['ZCARD', 'gmd:online_sessions'],
-    ];
-    const results = await execRedisPipeline(commands);
-    const remaining = results ? (results[2]?.result ?? 0) : 0;
-    return { ok: true, onlineCount: Math.max(0, remaining) };
+  if (db) {
+    try {
+      const sessionsColl = db.collection('gmd_active_sessions');
+      await sessionsColl.deleteOne({ _id: sessionId });
+      const remaining = await sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } });
+      return { ok: true, onlineCount: Math.max(0, remaining) };
+    } catch (err) {
+      console.warn('[Tracker MongoDB Leave Error]:', err.message);
+    }
   }
 
   memorySessions.delete(sessionId);
@@ -223,23 +224,27 @@ export async function recordLeave({ sessionId }) {
  * Retrieves snapshot metrics without registering a new visit
  */
 export async function getStatsSnapshot() {
-  const now = Date.now();
-  const { dateKey, monthKey, istTime, resetCountdown } = getISTDateParts(new Date(now));
-  const cutoff = now - 35000;
-  const redis = getRedisConfig();
+  const now = new Date();
+  const nowMs = now.getTime();
+  const { dateKey, monthKey, istTime, resetCountdown } = getISTDateParts(now);
+  const cutoff = new Date(nowMs - 35000);
+  const db = await getDatabase();
 
-  if (redis) {
-    const commands = [
-      ['ZREMRANGEBYSCORE', 'gmd:online_sessions', 0, cutoff],
-      ['ZCARD', 'gmd:online_sessions'],
-      ['SCARD', `gmd:daily:${dateKey}`],
-      ['SCARD', `gmd:monthly:${monthKey}`],
-    ];
-    const results = await execRedisPipeline(commands);
-    if (results && results.length >= 4) {
-      const onlineCount = Math.max(0, results[1]?.result ?? 0);
-      const dailyCount = Math.max(onlineCount, results[2]?.result ?? 0);
-      const monthlyCount = Math.max(dailyCount, results[3]?.result ?? 0);
+  if (db) {
+    try {
+      const sessionsColl = db.collection('gmd_active_sessions');
+      const dailyColl = db.collection('gmd_daily_visitors');
+      const monthlyColl = db.collection('gmd_monthly_visitors');
+
+      const [onlineCountRaw, dailyCountRaw, monthlyCountRaw] = await Promise.all([
+        sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } }),
+        dailyColl.countDocuments({ dateKey }),
+        monthlyColl.countDocuments({ monthKey }),
+      ]);
+
+      const onlineCount = Math.max(0, onlineCountRaw);
+      const dailyCount = Math.max(onlineCount, dailyCountRaw);
+      const monthlyCount = Math.max(dailyCount, monthlyCountRaw);
 
       return {
         onlineCount,
@@ -249,14 +254,17 @@ export async function getStatsSnapshot() {
         istMonth: monthKey,
         istTime,
         resetCountdown,
-        serverTimestamp: now,
-        storage: 'redis',
+        serverTimestamp: nowMs,
+        storage: 'mongodb',
       };
+    } catch (err) {
+      console.warn('[Tracker MongoDB Snapshot Error]:', err.message);
     }
   }
 
+  const cutoffMs = nowMs - 35000;
   for (const [sid, ts] of memorySessions.entries()) {
-    if (ts < cutoff) {
+    if (ts < cutoffMs) {
       memorySessions.delete(sid);
     }
   }
@@ -272,7 +280,7 @@ export async function getStatsSnapshot() {
     istMonth: monthKey,
     istTime,
     resetCountdown,
-    serverTimestamp: now,
+    serverTimestamp: nowMs,
     storage: 'memory',
   };
 }
