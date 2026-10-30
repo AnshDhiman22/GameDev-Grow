@@ -3,7 +3,7 @@
  * Synchronized with Indian Standard Time (IST - Asia/Kolkata)
  *
  * Primary Database: MongoDB Atlas
- * Fallback: In-Memory (if MONGODB_URI is not set yet)
+ * Fallback: In-Memory (if MONGODB_URI is not set or connecting)
  */
 
 import { getDatabase } from './mongodb.js';
@@ -93,9 +93,11 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
   const effectiveVisitorId = visitorId || sessionId || `vis_${nowMs}`;
   const effectiveSessionId = sessionId || `ses_${nowMs}_${Math.random().toString(36).substring(2, 7)}`;
 
-  const db = await getDatabase();
-  if (db) {
-    try {
+  let dbError = null;
+
+  try {
+    const db = await getDatabase();
+    if (db) {
       ensureIndexes(db);
 
       const sessionsColl = db.collection('gmd_active_sessions');
@@ -148,12 +150,15 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
         serverTimestamp: nowMs,
         storage: 'mongodb',
       };
-    } catch (err) {
-      console.warn('[Tracker MongoDB Heartbeat Error]:', err.message);
+    } else {
+      dbError = 'MONGODB_URI is not set in environment variables';
     }
+  } catch (err) {
+    dbError = err.message;
+    console.error('[Tracker MongoDB Heartbeat Error]:', err.message);
   }
 
-  // Fallback: In-memory store (when MONGODB_URI is not yet provided)
+  // Fallback: In-memory store (when MONGODB_URI is not yet provided or failing)
   const cutoffMs = nowMs - 35000;
   if (effectiveSessionId) {
     memorySessions.set(effectiveSessionId, nowMs);
@@ -192,6 +197,7 @@ export async function recordHeartbeat({ sessionId, visitorId }) {
     resetCountdown,
     serverTimestamp: nowMs,
     storage: 'memory',
+    dbError,
   };
 }
 
@@ -203,17 +209,17 @@ export async function recordLeave({ sessionId }) {
 
   const nowMs = Date.now();
   const cutoff = new Date(nowMs - 35000);
-  const db = await getDatabase();
 
-  if (db) {
-    try {
+  try {
+    const db = await getDatabase();
+    if (db) {
       const sessionsColl = db.collection('gmd_active_sessions');
       await sessionsColl.deleteOne({ _id: sessionId });
       const remaining = await sessionsColl.countDocuments({ lastSeen: { $gte: cutoff } });
       return { ok: true, onlineCount: Math.max(0, remaining) };
-    } catch (err) {
-      console.warn('[Tracker MongoDB Leave Error]:', err.message);
     }
+  } catch (err) {
+    console.warn('[Tracker MongoDB Leave Error]:', err.message);
   }
 
   memorySessions.delete(sessionId);
@@ -228,10 +234,10 @@ export async function getStatsSnapshot() {
   const nowMs = now.getTime();
   const { dateKey, monthKey, istTime, resetCountdown } = getISTDateParts(now);
   const cutoff = new Date(nowMs - 35000);
-  const db = await getDatabase();
 
-  if (db) {
-    try {
+  try {
+    const db = await getDatabase();
+    if (db) {
       const sessionsColl = db.collection('gmd_active_sessions');
       const dailyColl = db.collection('gmd_daily_visitors');
       const monthlyColl = db.collection('gmd_monthly_visitors');
@@ -257,9 +263,9 @@ export async function getStatsSnapshot() {
         serverTimestamp: nowMs,
         storage: 'mongodb',
       };
-    } catch (err) {
-      console.warn('[Tracker MongoDB Snapshot Error]:', err.message);
     }
+  } catch (err) {
+    console.warn('[Tracker MongoDB Snapshot Error]:', err.message);
   }
 
   const cutoffMs = nowMs - 35000;

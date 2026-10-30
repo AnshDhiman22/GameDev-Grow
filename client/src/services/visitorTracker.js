@@ -119,9 +119,21 @@ export function subscribeToVisitorStats(onStatsUpdate) {
         }),
       });
 
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        console.warn('[VisitorTracker] API returned non-JSON content (Vercel rewrite may have served HTML):', contentType);
+        return;
+      }
+
       if (res.ok) {
         const stats = await res.json();
         if (stats && typeof stats === 'object') {
+          if (stats.dbError) {
+            console.warn('[VisitorTracker] MongoDB Notice:', stats.dbError);
+          } else {
+            console.log(`[VisitorTracker] Synced (${stats.storage || 'server'}): Online=${stats.onlineCount}, 24h=${stats.dailyCount}, Month=${stats.monthlyCount}`);
+          }
+
           try {
             localStorage.setItem(LOCAL_STORE_KEY, JSON.stringify(stats));
           } catch {}
@@ -135,9 +147,11 @@ export function subscribeToVisitorStats(onStatsUpdate) {
             });
           }
         }
+      } else {
+        console.warn(`[VisitorTracker] API error HTTP ${res.status}`);
       }
-    } catch {
-      // Ignore network drop
+    } catch (err) {
+      console.warn('[VisitorTracker] Heartbeat fetch error:', err.message);
     }
   };
 
