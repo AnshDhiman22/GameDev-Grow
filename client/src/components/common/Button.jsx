@@ -55,11 +55,12 @@ export default function Button({
   }
 
   if (href) {
+    const isDownload = Boolean(props.download);
     return (
       <a
         href={href}
-        target="_blank"
-        rel="noopener noreferrer"
+        target={isDownload ? undefined : (props.target || '_blank')}
+        rel={isDownload ? undefined : (props.rel || 'noopener noreferrer')}
         className={`group ${combinedStyles}`}
         {...props}
       >

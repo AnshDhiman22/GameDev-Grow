@@ -30,6 +30,7 @@ function spaFallbackPlugin() {
 
 // https://vite.dev/config/
 export default defineConfig({
+  assetsInclude: ['**/*.zip'],
   plugins: [
     tailwindcss(),
     react(),

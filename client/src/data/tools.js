@@ -1,3 +1,5 @@
+import proBeginnersZip from '../assets/pro_beginners_lite_v1.0.0.zip';
+
 /**
  * Tools and Software dataset for GameDev Grow studio.
  * Categorized into:
@@ -8,16 +10,20 @@
 export const ourToolsData = {
   plugins: [
     {
-      id: 'beginner-pro',
-      name: 'BeginnerPro',
+      id: 'pro-beginners-lite',
+      name: 'Pro Beginners Lite',
       platform: 'Blender 4.x / 3.x Addon',
       category: 'Blender Workflow Plugin',
       tagline: 'The essential workflow booster for 3D game artists and beginners in Blender',
-      desc: 'Developed in-house by GameDev Grow, BeginnerPro simplifies repetitive 3D modeling tasks in Blender. It features one-click origin centering, smart quad topology cleanup, UV layout presets, and one-click export configurations calibrated for Unreal Engine 5 and Unity.',
-      status: 'In Active Development',
-      badge: 'GameDev Grow Original',
-      version: 'v0.9 Beta',
+      desc: 'Developed in-house by GameDev Grow, Pro Beginners Lite simplifies repetitive 3D modeling tasks in Blender. It features one-click origin centering, smart quad topology cleanup, UV layout presets, and one-click export configurations calibrated for Unreal Engine 5 and Unity.',
+      status: 'Beta Release',
+      badge: 'Beta',
+      tag: 'Beta',
+      version: 'v1.0.0 Beta',
       compatibility: 'Blender 3.6 LTS – 4.2+ (Python 3.10+)',
+      fileSize: '84 KB',
+      downloadUrl: proBeginnersZip,
+      downloadFilename: 'pro_beginners_lite_v1.0.0.zip',
       features: [
         'One-click pivot origin centering & transforms freeze (Scale 1.0 guarantee)',
         'Automated non-manifold detector & N-gon cleanup assistant',
@@ -26,7 +32,7 @@ export const ourToolsData = {
         'One-click UCX simplified collision hull generator',
       ],
       icon: 'Box',
-      actionUrl: '#',
+      actionUrl: proBeginnersZip,
       isStudioOriginal: true,
     },
   ],

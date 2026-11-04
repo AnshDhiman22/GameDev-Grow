@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Wrench, Sparkles, Box, Cpu, Layers, Code, Palette, Feather, PenTool, Gauge, Image, GitBranch, ArrowRight, CheckCircle2, Clock, Terminal, ExternalLink, ShieldCheck, Flame } from 'lucide-react';
+import { Search, Wrench, Sparkles, Box, Cpu, Layers, Code, Palette, Feather, PenTool, Gauge, Image, GitBranch, ArrowRight, CheckCircle2, Clock, Terminal, ExternalLink, ShieldCheck, Flame, Download } from 'lucide-react';
 import SectionHeading from '../components/common/SectionHeading';
 import ToolCard from '../components/cards/ToolCard';
 import Badge from '../components/common/Badge';
@@ -190,7 +190,7 @@ export default function Tools() {
               </div>
             </div>
 
-            {/* Sub-Tab 1: PLUGINS (BeginnerPro) */}
+            {/* Sub-Tab 1: PLUGINS (Pro Beginners Lite) */}
             {ourToolsSubTab === 'plugins' && (
               <div className="space-y-8">
                 {ourToolsData.plugins.map((plugin) => (
@@ -208,24 +208,32 @@ export default function Tools() {
                         
                         {/* Sticker Badges Row */}
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <Sticker variant="lime" rotate="-rotate-2">
+                          <Sticker variant="amber" rotate="-rotate-2">
+                            🧪 BETA RELEASE
+                          </Sticker>
+                          <Sticker variant="lime" rotate="rotate-2">
                             🐍 BLENDER 4.x PYTHON ADDON
                           </Sticker>
-                          <Sticker variant="purple" rotate="rotate-2">
+                          <Sticker variant="purple" rotate="-rotate-1">
                             ⚡ 1-CLICK UV & ORIGIN
                           </Sticker>
-                          <Sticker variant="cyan" rotate="-rotate-1">
+                          <Sticker variant="cyan" rotate="rotate-1">
                             🚀 UNREAL & UNITY SCALE PRESET
                           </Sticker>
                         </div>
 
                         <div>
                           <span className="text-xs font-mono uppercase tracking-widest text-[#B7FF3C] block font-semibold mb-1">
-                            MOD::BEGINNER_PRO_ADDON // REVISION_BETA
+                            MOD::PRO_BEGINNERS_LITE // REVISION_BETA
                           </span>
-                          <h3 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold text-white uppercase tracking-tight">
-                            {plugin.name}
-                          </h3>
+                          <div className="flex items-center gap-3 flex-wrap">
+                            <h3 className="font-heading text-2xl min-[380px]:text-3xl sm:text-5xl font-extrabold text-white uppercase tracking-tight">
+                              {plugin.name}
+                            </h3>
+                            <Badge variant="in-development" size="sm" dot>
+                              Beta
+                            </Badge>
+                          </div>
                           <p className="text-xs sm:text-sm font-mono text-[#C4B5FD] mt-1.5 flex items-center gap-2">
                             <span>{plugin.tagline}</span>
                           </p>
@@ -260,8 +268,9 @@ export default function Tools() {
                           <span className="text-xs font-mono text-[#B7FF3C] uppercase tracking-wider block font-bold">
                             Addon Telemetry
                           </span>
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#B7FF3C]/10 text-[#B7FF3C] border border-[#B7FF3C]/30">
-                            {plugin.version}
+                          <span className="text-[10px] font-mono px-2.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-bold flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                            {plugin.tag || 'Beta'}
                           </span>
                         </div>
 
@@ -275,12 +284,20 @@ export default function Tools() {
                             <span className="text-amber-400 font-semibold">{plugin.status}</span>
                           </div>
                           <div className="flex justify-between pb-2 border-b border-[#232936]">
+                            <span className="text-[#A1A8B5]">Version:</span>
+                            <span className="text-[#B7FF3C] font-semibold">{plugin.version}</span>
+                          </div>
+                          <div className="flex justify-between pb-2 border-b border-[#232936]">
                             <span className="text-[#A1A8B5]">Language:</span>
                             <span className="text-white">Python (Blender API)</span>
                           </div>
                           <div className="flex justify-between pb-2 border-b border-[#232936]">
                             <span className="text-[#A1A8B5]">Engine Presets:</span>
                             <span className="text-[#B7FF3C]">Unreal 5 & Unity</span>
+                          </div>
+                          <div className="flex justify-between pb-2 border-b border-[#232936]">
+                            <span className="text-[#A1A8B5]">Package:</span>
+                            <span className="text-white">.ZIP ({plugin.fileSize || '84 KB'})</span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-[#A1A8B5]">Licensing:</span>
@@ -290,19 +307,18 @@ export default function Tools() {
 
                         <div className="pt-4 border-t border-[#232936] space-y-2.5">
                           <Button
-                            to="/contact"
-                            state={{
-                              preselectedService: '3D Modeling',
-                              inquirySubject: `Early Access Request: BeginnerPro Blender Addon`,
-                            }}
+                            href={plugin.downloadUrl}
+                            download={plugin.downloadFilename || "pro_beginners_lite_v1.0.0.zip"}
                             variant="primary"
                             size="md"
-                            className="w-full shadow-[0_0_18px_rgba(183,255,60,0.35)]"
+                            icon={Download}
+                            iconPosition="left"
+                            className="w-full shadow-[0_0_20px_rgba(183,255,60,0.4)] cursor-pointer"
                           >
-                            Request Early Access
+                            Download Pro Beginners Lite
                           </Button>
                           <p className="text-[11px] text-center font-mono text-[#A1A8B5]">
-                            Releasing soon on GitHub & Gumroad for game artists.
+                            Free download (.zip) • Includes Blender Addon & Setup
                           </p>
                         </div>
                       </div>
