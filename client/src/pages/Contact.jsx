@@ -4,6 +4,7 @@ import { Mail, Clock, ShieldCheck, Send, CheckCircle2, AlertCircle, Sparkles, Me
 import SectionHeading from '../components/common/SectionHeading';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
+import SEO from '../components/common/SEO';
 import { siteConfig } from '../data/siteConfig';
 
 export default function Contact() {
@@ -155,6 +156,12 @@ export default function Contact() {
 
   return (
     <div className="pt-24 pb-20 bg-[#090A0F] text-[#F5F7FA]">
+      <SEO
+        title="Hire Us | Contact GameDev Grow Game Development Studio"
+        description="Hire GameDev Grow for game development for work, custom 3D art modeling, environment kits, and game prototypes. 24-48 hour turnaround on inquiries."
+        keywords="hire game dev, game dev for work, contact GameDev Grow, hire 3D modeler, game development studio for hire, indie game studio, Ansh Dhiman"
+        canonicalPath="/contact"
+      />
       {/* Hero Section */}
       <section className="relative py-16 sm:py-20 overflow-hidden border-b border-[#232936]">
         <div className="absolute inset-0 bg-tech-grid opacity-25 pointer-events-none" />

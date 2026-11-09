@@ -23,6 +23,9 @@ export default function Navbar() {
 
   const discordLink = siteConfig.discordUrl || 'https://discord.gg/kcs6S4Fwav';
 
+  // Assets tab temporarily disconnected from navbar without editing or deleting the page
+  const navLinks = siteConfig.navLinks.filter((item) => item.path !== '/assets');
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
@@ -56,7 +59,7 @@ export default function Navbar() {
 
             {/* Desktop Navigation Links */}
             <nav className="hidden lg:flex items-center gap-1 bg-[#11141B]/80 backdrop-blur-md border border-[#232936] px-3 py-1.5 rounded-full shadow-inner">
-              {siteConfig.navLinks.map((item) => (
+              {navLinks.map((item) => (
                 <NavLink
                   key={item.path}
                   to={item.path}
@@ -147,7 +150,7 @@ export default function Navbar() {
 
               {/* Navigation links */}
               <nav className="mt-6 flex flex-col gap-2.5">
-                {siteConfig.navLinks.map((item) => (
+                {navLinks.map((item) => (
                   <NavLink
                     key={item.path}
                     to={item.path}
@@ -161,7 +164,7 @@ export default function Navbar() {
                     }
                   >
                     <span className="font-heading font-semibold text-base tracking-wide">{item.label}</span>
-                    <span className="text-xs font-mono text-[#A1A8B5]/60">0{siteConfig.navLinks.indexOf(item) + 1}</span>
+                    <span className="text-xs font-mono text-[#A1A8B5]/60">0{navLinks.indexOf(item) + 1}</span>
                   </NavLink>
                 ))}
               </nav>

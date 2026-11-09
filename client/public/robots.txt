@@ -1,0 +1,9 @@
+# Robots.txt for GameDev Grow Studio (https://gamedevgrow.com)
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /.visitor-data/
+
+# Host & Sitemaps
+Host: https://gamedevgrow.com
+Sitemap: https://gamedevgrow.com/sitemap.xml

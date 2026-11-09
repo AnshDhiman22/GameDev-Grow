@@ -49,7 +49,7 @@ export default function CTASection() {
             iconPosition="right"
             className="w-full sm:w-auto shadow-[0_0_30px_rgba(183,255,60,0.4)] px-6 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base"
           >
-            Let's Talk
+            Hire Our Studio
           </Button>
 
           <a

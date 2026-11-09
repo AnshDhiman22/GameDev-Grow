@@ -56,7 +56,7 @@ export default function Footer() {
               Navigation
             </h4>
             <ul className="space-y-2.5 text-sm">
-              {siteConfig.navLinks.map((link) => (
+              {siteConfig.navLinks.filter((l) => l.path !== '/assets').map((link) => (
                 <li key={link.path}>
                   <Link
                     to={link.path}

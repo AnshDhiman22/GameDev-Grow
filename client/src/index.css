@@ -80,6 +80,28 @@
   box-shadow: 0 0 28px -4px rgba(139, 92, 246, 0.35);
 }
 
+/* Team Member Real Name Glow Backgrounds */
+.name-glow-lime {
+  background: rgba(183, 255, 60, 0.18);
+  border: 1px solid rgba(183, 255, 60, 0.6);
+  box-shadow: 0 0 22px rgba(183, 255, 60, 0.5), inset 0 0 12px rgba(183, 255, 60, 0.25);
+  color: #B7FF3C;
+}
+
+.name-glow-purple {
+  background: rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 22px rgba(139, 92, 246, 0.5), inset 0 0 12px rgba(139, 92, 246, 0.25);
+  color: #C4B5FD;
+}
+
+.name-glow-cyan {
+  background: rgba(6, 182, 212, 0.2);
+  border: 1px solid rgba(6, 182, 212, 0.6);
+  box-shadow: 0 0 22px rgba(6, 182, 212, 0.5), inset 0 0 12px rgba(6, 182, 212, 0.25);
+  color: #67E8F9;
+}
+
 .text-gradient-lime {
   background: linear-gradient(135deg, #FFFFFF 0%, #B7FF3C 100%);
   -webkit-background-clip: text;
@@ -478,4 +500,26 @@ html.light .gaming-intro-loader .bg-\[\#11141B\] {
 }
 html.light .gaming-intro-loader .border-\[\#232936\] {
   border-color: #232936 !important;
+}
+
+/* Team Member Real Name Glow in Light Mode */
+html.light .name-glow-lime {
+  background: rgba(21, 128, 61, 0.12) !important;
+  border-color: rgba(21, 128, 61, 0.45) !important;
+  box-shadow: 0 0 16px rgba(21, 128, 61, 0.25), inset 0 0 8px rgba(21, 128, 61, 0.1) !important;
+  color: #15803D !important;
+}
+
+html.light .name-glow-purple {
+  background: rgba(124, 58, 237, 0.12) !important;
+  border-color: rgba(124, 58, 237, 0.45) !important;
+  box-shadow: 0 0 16px rgba(124, 58, 237, 0.25), inset 0 0 8px rgba(124, 58, 237, 0.1) !important;
+  color: #6D28D9 !important;
+}
+
+html.light .name-glow-cyan {
+  background: rgba(14, 116, 144, 0.12) !important;
+  border-color: rgba(14, 116, 144, 0.45) !important;
+  box-shadow: 0 0 16px rgba(14, 116, 144, 0.25), inset 0 0 8px rgba(14, 116, 144, 0.1) !important;
+  color: #0E7490 !important;
 }

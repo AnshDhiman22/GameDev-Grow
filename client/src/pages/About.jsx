@@ -5,6 +5,8 @@ import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
 import ImageWithFallback from '../components/common/ImageWithFallback';
 import InteractiveMeshInspector3D from '../components/interactive/InteractiveMeshInspector3D';
+import TeamSection from '../components/common/TeamSection';
+import SEO from '../components/common/SEO';
 import { siteConfig } from '../data/siteConfig';
 
 // Reusable Creative Gaming Sticker Component
@@ -102,6 +104,12 @@ export default function About() {
 
   return (
     <div className="pt-24 pb-20 bg-[#090A0F] text-[#F5F7FA]">
+      <SEO
+        title="About Us | GameDev Grow - Game Dev Studio & Core Team | Ansh Dhiman"
+        description="Learn about GameDev Grow game development studio. Meet Founder Ansh Dhiman (lazy piece), Partner Jaimin Morabiya (leon), and Partner Shakti (Monk). Available for game dev work, 3D modeling, and interactive production."
+        keywords="about GameDev Grow, game dev, game dev for work, hire game dev, Ansh Dhiman, lazy piece, Jaimin Morabiya, Shakti, Monk, game development studio, indie game studio, level designer, systems designer"
+        canonicalPath="/about"
+      />
       {/* Hero Section */}
       <section className="relative py-16 sm:py-24 overflow-hidden border-b border-[#232936]">
         <div className="absolute inset-0 bg-tech-grid opacity-25 pointer-events-none" />
@@ -341,8 +349,11 @@ export default function About() {
         </div>
       </section>
 
+      {/* Core Team Members Section */}
+      <TeamSection bg="bg-[#090A0F]" />
+
       {/* What We Do - Core Specializations */}
-      <section className="py-20 sm:py-24 bg-[#090A0F] border-b border-[#232936]">
+      <section className="py-20 sm:py-24 bg-[#11141B] border-b border-[#232936]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             badge="OUR CRAFT"
@@ -455,7 +466,7 @@ export default function About() {
       </section>
 
       {/* Our Workflow */}
-      <section className="py-20 sm:py-24 bg-[#11141B] border-b border-[#232936]">
+      <section className="py-20 sm:py-24 bg-[#090A0F] border-b border-[#232936]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             badge="STUDIO METHODOLOGY"
@@ -497,7 +508,7 @@ export default function About() {
       </section>
 
       {/* Our Creative Approach / Core Pillars */}
-      <section className="py-20 sm:py-24 bg-[#090A0F] border-b border-[#232936]">
+      <section className="py-20 sm:py-24 bg-[#11141B] border-b border-[#232936]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading
             badge="STUDIO VALUES"
@@ -548,7 +559,7 @@ export default function About() {
       </section>
 
       {/* Creative Call to Action with Tilted Stickers */}
-      <section className="py-16 sm:py-24 bg-[#11141B] text-center relative overflow-hidden">
+      <section className="py-16 sm:py-24 bg-[#090A0F] text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-tech-grid opacity-20 pointer-events-none" />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-gradient-to-r from-[#B7FF3C]/10 via-[#8B5CF6]/15 to-[#B7FF3C]/10 rounded-full blur-[140px] pointer-events-none" />
 

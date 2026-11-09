@@ -19,14 +19,12 @@ export const siteConfig = {
   discordUrl: 'https://discord.gg/kcs6S4Fwav',
   discordPurpose: 'Work Opportunities & Game Dev Community',
 
-  // Social Links (Placeholders - easily replaceable)
+  // Social Links
   socials: [
-    { name: 'ArtStation', url: 'https://artstation.com', handle: 'gamedevgrow' },
-    { name: 'X / Twitter', url: 'https://twitter.com', handle: '@gamedevgrow' },
-    { name: 'GitHub', url: 'https://github.com', handle: 'gamedevgrow' },
     { name: 'Discord', url: 'https://discord.gg/kcs6S4Fwav', handle: 'GameDevGrow' },
-    { name: 'YouTube', url: 'https://youtube.com', handle: '@GameDevGrowStudio' },
-    { name: 'Sketchfab', url: 'https://sketchfab.com', handle: 'gamedevgrow' },
+    { name: 'Instagram', url: 'https://instagram.com/gamedevgrow', handle: '@gamedevgrow' },
+    { name: 'X / Twitter', url: 'https://twitter.com/gamedevgrow', handle: '@gamedevgrow' },
+    { name: 'YouTube', url: 'https://youtube.com/@GameDevGrowStudio', handle: '@GameDevGrowStudio' },
   ],
 
   // Core navigation routes

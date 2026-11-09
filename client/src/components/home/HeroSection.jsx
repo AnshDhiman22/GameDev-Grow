@@ -41,7 +41,7 @@ export default function HeroSection() {
             {/* Studio Availability Badge */}
             <div className="inline-flex items-center gap-2">
               <Badge variant="lime" dot size="sm">
-                Game Development & 3D Art Studio
+                Game Dev Studio • Available For Work
               </Badge>
               <span className="hidden sm:inline-block text-xs font-mono text-[#A1A8B5]">
                 {siteConfig.availabilityStatus}
@@ -58,7 +58,7 @@ export default function HeroSection() {
 
             {/* Supporting Copy */}
             <p className="text-base sm:text-lg lg:text-xl text-[#A1A8B5] max-w-2xl leading-relaxed font-sans">
-              From game-ready 3D assets to complete interactive experiences, GameDev Grow helps indie developers and game studios turn ambitious ideas into reality.
+              GameDev Grow is an independent game dev studio available for work. From game-ready 3D assets to complete interactive gameplay systems, we help indie developers and creators turn ambitious ideas into reality.
             </p>
 
             {/* Action Buttons */}

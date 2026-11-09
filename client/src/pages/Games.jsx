@@ -5,6 +5,7 @@ import GameCard from '../components/cards/GameCard';
 import GameDetailsModal from '../components/games/GameDetailsModal';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
+import SEO from '../components/common/SEO';
 import { games } from '../data/games';
 
 // Reusable Creative Gaming Sticker Component (Matching About & Tools Page)
@@ -92,7 +93,12 @@ export default function Games() {
 
   return (
     <div className="pt-24 pb-20 bg-[#090A0F] text-[#F5F7FA] relative overflow-hidden">
-      
+      <SEO
+        title="Our Games | Darkest Ritual Mobile Horror Game | GameDev Grow"
+        description="Discover games created by GameDev Grow studio. Featuring Darkest Ritual, our flagship 3D horror escape game for Android. High-performance 60 FPS mobile gaming."
+        keywords="Darkest Ritual, GameDev Grow games, indie game studio, Android horror game, mobile horror escape, Unity game dev, 60 fps game"
+        canonicalPath="/games"
+      />
       {/* Background Occult Glyph Watermarks */}
       <OccultGlyphSVG className="absolute -top-16 -right-16 w-[450px] h-[450px] opacity-15" />
       <OccultGlyphSVG className="absolute bottom-1/3 -left-24 w-[500px] h-[500px] opacity-10" />

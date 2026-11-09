@@ -1,0 +1,17 @@
+{
+  "name": "GameDev Grow - Game Development & 3D Art Studio",
+  "short_name": "GameDev Grow",
+  "description": "Game development studio for hire, custom 3D modeling, environment design, and game production.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090A0F",
+  "theme_color": "#090A0F",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

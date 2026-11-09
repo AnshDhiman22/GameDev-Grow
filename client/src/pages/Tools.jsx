@@ -4,6 +4,7 @@ import SectionHeading from '../components/common/SectionHeading';
 import ToolCard from '../components/cards/ToolCard';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
+import SEO from '../components/common/SEO';
 import { ourToolsData, industryTools, industryToolCategories } from '../data/tools';
 
 // Reusable Creative Gaming Sticker Component (Matching About Page Style)
@@ -57,6 +58,12 @@ export default function Tools() {
 
   return (
     <div className="pt-24 pb-20 bg-[#090A0F] text-[#F5F7FA]">
+      <SEO
+        title="Game Dev Tools & Free Calculators | GameDev Grow"
+        description="Free game development tools, texel density calculators, and curated game engine pipelines created by GameDev Grow studio."
+        keywords="game dev tools, game development calculators, texel density, polycount calculator, GameDev Grow, 3D art tools, Blender plugins"
+        canonicalPath="/tools"
+      />
       {/* Hero Section */}
       <section className="relative py-16 sm:py-24 overflow-hidden border-b border-[#232936]">
         {/* Ambient background glows */}
